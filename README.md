@@ -20,6 +20,6 @@ Open it locally: `python3 -m http.server 8080` in this folder, then http://local
 | Privacy / Terms | footer | Not linked yet. |
 
 ## Rules this page keeps
-- No PHI or real names anywhere: every UI mock uses roles and request types and fake numbers.
+- No PHI anywhere: the mocks use the apps' own made-up demo practices and providers, never client names.
 - Claims match the facts in both repos: 180+ providers (VMHC), BAA with AWS, encrypted patient fields, CSV import,
   supervisory billing, CAQH/directory reminders, fee calculator uses the app's SAMPLE rates (Sample-Aetna 90837 $118), never Victoria's real contracted rates.
