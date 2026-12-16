@@ -12,13 +12,27 @@ const money = n => '$' + n.toFixed(2);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let pausedAll = false;
 
-const demo = $('.demo');
+// Two demo windows: Billing Assistant after the billing sections, Credentialing after the credentialing ones.
+// The tour, search and prompt live in whichever window you're using (curApp).
+const demos = $$('.demo');
 const ba = $('#app-ba');
 const cr = $('#app-cr');
 cr.innerHTML = CR_HTML;   // the Credentialing screens live in the script, not the page source
 const appOf = el => el.closest('.ba, .cr');
 const isBa = app => app === ba;
-const current = () => (ba.hidden ? cr : ba);
+const winOf = app => app.closest('.demo');
+const appIn = win => $('.ba, .cr', win);
+let curApp = ba;
+let demo = winOf(ba);
+const current = () => curApp;
+function activate(app) {
+  if (curApp === app) return;
+  if (tour) endGuide();
+  closePalette(); hidePrompt();
+  curApp = app; demo = winOf(app);
+  demo.append(spot, bubble, prompt, pal);
+  syncTourBtn();
+}
 
 /* ======================= tips, guides and the tour (as in both apps) ======================= */
 // A step: s = the screen it shows (null: stay where you are), g = the data-guide it lights, t = what it says,
@@ -110,11 +124,13 @@ let tour = null;
 const spot = document.createElement('div'); spot.className = 'rx-spot'; spot.hidden = true; spot.setAttribute('aria-hidden', 'true');
 const bubble = document.createElement('div'); bubble.className = 'rx-bubble'; bubble.hidden = true; bubble.setAttribute('role', 'dialog'); bubble.setAttribute('aria-live', 'polite');
 demo.append(spot, bubble);
-const tourBtn = $('[data-tour-toggle]');
+const tourBtns = $$('[data-tour-toggle]');
 function syncTourBtn() {
-  if (!tourBtn) return;
-  tourBtn.textContent = tour ? 'End tour' : 'Take the tour';
-  tourBtn.setAttribute('aria-pressed', tour ? 'true' : 'false');
+  tourBtns.forEach(b => {
+    const on = !!tour && b.closest('.demo') === demo;
+    b.textContent = on ? 'End tour' : 'Take the tour';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 }
 function startGuide(keys) {
   if (keys[0].startsWith('c-') && crLocked()) { showGate(); return; }
@@ -140,9 +156,10 @@ function tourEvent(g) {
   else if (nx && nx.g === g) { tour.i += 1; nextStep(); }
 }
 // the top bar's button: take the whole tour of the app on screen, or end it
-tourBtn?.addEventListener('click', () => { if (tour) endGuide(); else startGuide(TOURS[isBa(current()) ? 'ba' : 'cr']); });
+tourBtns.forEach(b => b.addEventListener('click', () => { const app = appIn(b.closest('.demo')); const was = !!tour && curApp === app; activate(app); if (was) endGuide(); else startGuide(TOURS[isBa(app) ? 'ba' : 'cr']); }));
 // clicking the lit target does what it says; the tour follows when the screen changed or a sidebar step is next
-demo.addEventListener('click', e => {
+demos.forEach(win => win.addEventListener('pointerdown', () => activate(appIn(win)), true));
+demos.forEach(win => win.addEventListener('click', e => {
   if (!tour || !tour.el || bubble.contains(e.target)) return;
   const hit = e.target.closest('button, a');
   if (!hit) return;
@@ -158,12 +175,12 @@ demo.addEventListener('click', e => {
     if (!next || next.s === null || visibleScreen() !== before) nextStep();
     else place(tour.el);
   }, 0);
-}, true);
+}, true));
 function drawStep() {
   if (!tour) return;
   const st = tour.steps[tour.i];
   const app = (st.s || st.g).startsWith('c-') || st.g.startsWith('nav-c-') || st.g === 'home-find' || st.g.startsWith('lookup-') || st.g === 'network-chips' || st.g === 'due-list' ? cr : ba;
-  if (app.hidden) pickApp(app === ba ? tabs[0] : tabs[1], true);
+  if (app !== curApp) activate(app);
   if (st.prep) st.prep();
   if (st.s && visibleScreen() !== st.s) go(app, st.s);
   const el = $(`[data-guide="${st.g}"]`, app);
@@ -235,27 +252,6 @@ function showPrompt(app) {
 function hidePrompt() { prompt.hidden = true; }
 
 /* ======================= the app switcher and screens ======================= */
-const tabs = $$('.demo-tabs [role="tab"]');
-const urlEl = $('[data-demo-url]');
-function pickApp(tab, quiet) {
-  tabs.forEach(t => {
-    const on = t === tab;
-    t.setAttribute('aria-selected', on);
-    t.tabIndex = on ? 0 : -1;
-    $('#' + t.getAttribute('aria-controls')).hidden = !on;
-  });
-  if (urlEl) urlEl.textContent = tab.id === 'tab-ba' ? 'billing.vicipractice.com' : 'app.vicipractice.com';
-  closePalette();
-  if (!quiet) { endGuide(); if (current() === cr && crLocked()) showGate(); else showPrompt(current()); }
-}
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => pickApp(t));
-  t.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-    pickApp(next); next.focus();
-  });
-});
 const NAV_OF = { details: 'new', req: 'requests' };
 function show(app, name) {
   $$('[data-screen]', app).forEach(s => { s.hidden = s.dataset.screen !== name; });
@@ -275,25 +271,29 @@ document.addEventListener('click', e => {
   go(appOf(b), b.dataset.go);
 });
 // full screen: the browser's own when it has one, else the window fills the page; the same button or Esc exits
-const fullBtn = $('[data-full]');
-const isFull = () => document.fullscreenElement === demo || demo.classList.contains('is-max');
-function syncFull() {
-  const on = isFull();
-  fullBtn.setAttribute('aria-pressed', on);
-  $('span', fullBtn).textContent = on ? 'Exit full screen' : 'Full screen';
-  $('path', fullBtn).setAttribute('d', on ? 'M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4' : 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4');
-  document.documentElement.classList.toggle('demo-maxed', demo.classList.contains('is-max'));
-  if (tour) requestAnimationFrame(drawStep);
-}
-function exitFull() { if (document.fullscreenElement) document.exitFullscreen(); demo.classList.remove('is-max'); syncFull(); }
-fullBtn?.addEventListener('click', () => {
-  if (isFull()) { exitFull(); return; }
-  if (demo.requestFullscreen) demo.requestFullscreen().catch(() => { demo.classList.add('is-max'); syncFull(); });
-  else { demo.classList.add('is-max'); syncFull(); }
+const fullSyncs = [];
+demos.forEach(win => {
+  const btn = $('[data-full]', win); if (!btn) return;
+  const isFull = () => document.fullscreenElement === win || win.classList.contains('is-max');
+  const sync = () => {
+    const on = isFull();
+    btn.setAttribute('aria-pressed', on);
+    $('span', btn).textContent = on ? 'Exit full screen' : 'Full screen';
+    $('path', btn).setAttribute('d', on ? 'M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4' : 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4');
+    document.documentElement.classList.toggle('demo-maxed', !!$('.demo.is-max'));
+    if (tour && win === demo) requestAnimationFrame(drawStep);
+  };
+  fullSyncs.push(sync);
+  win.exitFull = () => { if (document.fullscreenElement === win) document.exitFullscreen(); win.classList.remove('is-max'); sync(); };
+  btn.addEventListener('click', () => {
+    if (isFull()) { win.exitFull(); return; }
+    if (win.requestFullscreen) win.requestFullscreen().catch(() => { win.classList.add('is-max'); sync(); });
+    else { win.classList.add('is-max'); sync(); }
+  });
 });
-document.addEventListener('fullscreenchange', syncFull);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && demo.classList.contains('is-max') && pal.hidden && !tour) exitFull(); });
-$('[data-reset]')?.addEventListener('click', () => { history.replaceState(null, '', location.pathname + (isBa(current()) ? '' : '?app=cr') + '#try'); location.reload(); });
+document.addEventListener('fullscreenchange', () => fullSyncs.forEach(f => f()));
+document.addEventListener('keydown', e => { const m = $('.demo.is-max'); if (e.key === 'Escape' && m && pal.hidden && !tour) m.exitFull(); });
+$$('[data-reset]').forEach(b => b.addEventListener('click', () => { const onCr = appIn(b.closest('.demo')) === cr; history.replaceState(null, '', location.pathname + (onCr ? '?app=cr#try-cred' : '#try')); location.reload(); }));
 
 /* ======================= Billing Assistant ======================= */
 const left = { bc: 6, cp: 2, fa: 0 };
@@ -991,6 +991,7 @@ function drawPal() {
 function openPalette() {
   if (current() === cr && crLocked()) { showGate(); return; }
   endGuide(); hidePrompt();
+  demo.append(pal);
   pal.classList.toggle('is-cr', !isBa(current()));
   pal.hidden = false; palIn.value = ''; palSel = 0; drawPal(); palIn.focus({ preventScroll: true });
 }
@@ -1006,10 +1007,9 @@ palList.addEventListener('click', e => { const li = e.target.closest('li[role="o
 pal.addEventListener('mousedown', e => { if (e.target === pal) closePalette(); });
 $$('[data-palette]').forEach(b => b.addEventListener('click', openPalette));
 let pointerIn = false;
-demo.addEventListener('pointerenter', () => { pointerIn = true; });
-demo.addEventListener('pointerleave', () => { pointerIn = false; });
+demos.forEach(win => { win.addEventListener('pointerenter', () => { pointerIn = win; }); win.addEventListener('pointerleave', () => { if (pointerIn === win) pointerIn = false; }); });
 document.addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && (pointerIn || demo.contains(document.activeElement))) { e.preventDefault(); openPalette(); }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && (pointerIn || demos.some(d => d.contains(document.activeElement)))) { e.preventDefault(); activate(appIn(pointerIn || demos.find(d => d.contains(document.activeElement)))); openPalette(); }
   else if (e.key === 'Escape') { if (!pal.hidden) closePalette(); else if (tour) endGuide(); }
 });
 
@@ -1046,15 +1046,15 @@ gate.innerHTML = `<form class="cr-gate__card" novalidate>
   <label class="cr-gate__check"><input type="checkbox" name="terms" required><span>I agree to the <a href="terms.html#demo-terms" target="_blank" rel="noopener">Demo Terms</a> and the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a>, on behalf of myself and the organization named above. <i>(required)</i></span></label>
   <label class="cr-gate__check"><input type="checkbox" name="mail" required><span>Vici Practice LLC may keep my name, email, organization and the date and time I agreed, as the record of this agreement, and may email me about Vici. I can unsubscribe from emails at any time, and my details are never sold. See the <a href="terms.html#privacy" target="_blank" rel="noopener">privacy notice</a>. <i>(required)</i><em class="cr-gate__aside">We won't spam you. We hate that too. Don't worry, we're one of the good ones.</em></span></label>
   <p class="cr-gate__err" role="alert" hidden></p>
-  <div class="cr-gate__do"><button type="submit" class="cr-btn">Agree and open the demo</button><button type="button" class="cr-btn cr-btn--quiet" data-gate-back>Back to Billing Assistant</button></div>
+  <div class="cr-gate__do"><button type="submit" class="cr-btn">Agree and open the demo</button><button type="button" class="cr-btn cr-btn--quiet" data-gate-back>Try Billing Assistant instead</button></div>
   <p class="cr-gate__fine">Please don't enter any client or patient information. The demo uses made-up practices and people.</p>
 </form>`;
 cr.append(gate);
 const gateForm = $('form', gate), gateErr = $('.cr-gate__err', gate);
 function lockCr() { cr.classList.toggle('is-locked', !crAgreed); gate.hidden = crAgreed; }
 const crLocked = () => !crAgreed;
-function showGate() { if (ba.hidden === false) pickApp(tabs[1], true); endGuide(); hidePrompt(); closePalette(); lockCr(); $('input', gate).focus({ preventScroll: true }); }
-$('[data-gate-back]', gate).addEventListener('click', () => { pickApp(tabs[0]); tabs[0].focus(); });
+function showGate() { activate(cr); endGuide(); hidePrompt(); closePalette(); lockCr(); $('input', gate).focus({ preventScroll: true }); }
+$('[data-gate-back]', gate).addEventListener('click', () => { activate(ba); winOf(ba).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); });
 gateForm.addEventListener('submit', async e => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(gateForm));
@@ -1075,7 +1075,7 @@ gateForm.addEventListener('submit', async e => {
   }
   const record = { name: f.name.trim(), email: f.email.trim(), organization: f.org.trim(), exploring_for: f.kind,
     agreed_to: TERMS_VERSION, email_consent: true, agreed_at: new Date().toISOString(), page: location.origin + location.pathname };
-  const endpoint = demo.dataset.agreeEndpoint;
+  const endpoint = winOf(cr).dataset.agreeEndpoint;
   if (endpoint) {
     const btn = $('[type="submit"]', gateForm); btn.disabled = true; btn.textContent = 'Saving…';
     try {
@@ -1098,9 +1098,19 @@ lockCr();
 drawLeft(); drawLists(); calc(); drawCrChrome(); choose('benefits_check');
 show(ba, 'home'); crShow('c-home');
 if (new URLSearchParams(location.search).get('app') === 'cr') {   // Reset demo keeps you on the app you were in
-  history.replaceState(null, '', location.pathname + '#try');
-  pickApp(tabs[1]);
-} else showPrompt(ba);
+  history.replaceState(null, '', location.pathname + '#try-cred');
+  activate(cr);
+  requestAnimationFrame(() => winOf(cr).scrollIntoView({ block: 'start' }));
+}
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting || tour) return;
+    const app = appIn(en.target);
+    if (app === cr && crLocked()) return;
+    if (!prompted.has(isBa(app) ? 'ba' : 'cr')) { activate(app); showPrompt(app); }
+  }), { threshold: 0.6 });
+  demos.forEach(d => io.observe(d));
+}
 lockCr();
 
 /* pricing: the switch at the top marks the app you jumped to */

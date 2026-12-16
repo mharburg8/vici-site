@@ -41,7 +41,7 @@
 }
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
-<link rel="stylesheet" href="site.css?v=13">
+<link rel="stylesheet" href="site.css?v=14">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -51,9 +51,9 @@
 <link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
 <style>
   /* the demo window is sized like the real app (client, Dec 16): nearly a full screen of its own, so the section grows */
-  #demo { height: auto; min-height: 100svh; }
-  #demo .demo { height: clamp(620px, calc(100svh - 96px), 920px); scroll-margin-top: 80px; }
-  @media (max-width: 639px) { #demo .t-lead { display: none; } #demo .demo { height: calc(100svh - 80px); } }
+  .demo-sec { height: auto; min-height: 100svh; }
+  .demo-sec .demo { height: clamp(620px, calc(100svh - 96px), 920px); scroll-margin-top: 80px; }
+  @media (max-width: 639px) { .demo-sec .t-lead { display: none; } .demo-sec .demo { height: calc(100svh - 80px); } }
   /* chapter visuals fill the moment's shared frame */
   #how .mo-pc__visual { margin: 0; height: 100%; display: grid; place-items: center; padding: 32px; }
   #how .mo-pc__visual > .rx-frame { width: min(100%, 480px); }
@@ -160,24 +160,123 @@
     </div></div>
   </section>
 
-  <!-- DEMO: both apps, clickable, made-up data (demo.js runs it; nothing is sent anywhere) -->
-  <section class="section" id="demo" aria-labelledby="demo-h">
-    <div class="wrap" style="display:flex;flex-direction:column">
-      <div class="grid">
-        <h2 id="demo-h" class="span-5">Try both apps. <span class="muted">Click anything.</span></h2>
-        <p class="t-lead span-6 start-7">The same screens your team gets, with a made-up practice. Send a request, run the fee calculator or find who takes Aetna. Nothing you type in the apps leaves this page. Credentialing asks you to accept the demo terms first.</p>
+  <!-- PINNED-CHAPTERS: how billing with Vici goes, each step as the app shows it -->
+  <section class="section" id="how" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="how-h">
+    <div class="wrap mo-pc__grid">
+      <div class="mo-pc__text">
+        <h2 id="how-h">How billing with Vici works</h2>
+        <ol class="mo-pc__steps">
+          <li class="mo-pc__step">
+            <h3>A plan with set monthly units</h3>
+            <p>Each plan includes benefit checks, claim problems and formal appeals, shared by everyone in your practice.</p>
+            <figure class="mo-pc__visual">
+              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="Billing Assistant's plan screen: 6 benefit checks, 2 claim problems and 0 formal appeals left">
+                <div class="ba-main mini"><p class="rx-title">What you have left</p>
+                  <div class="ba-left"><div><b>6</b><span>benefit checks</span></div><div><b>2</b><span>claim problems</span></div><div><b>0</b><span>formal appeals</span></div></div>
+                  <p class="ba-note">Plan units reset each month. Pack units last 90 days.</p></div>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Requests that say what they count as</h3>
+            <p>Pick the task and see what it uses from your plan before you send it. No surprise charges.</p>
+            <figure class="mo-pc__visual">
+              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="Billing Assistant's new request screen: a benefits check that counts as 1 benefit check">
+                <div class="ba-main mini"><span class="ba-ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><p class="rx-title">Benefits check</p><p class="ba-note" style="margin-top:0">We verify a client's mental health benefits, network status and what they'll owe.</p><p class="ba-count" style="margin-top:6px">Counts as 1 benefit check</p></div>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Every step on the request</h3>
+            <p>Who took it, what they did and when. Patient details stay in the portal, never in email.</p>
+            <figure class="mo-pc__visual">
+              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A claim issue request with its steps: sent, taken by the claims team, payer called, waiting on the payer">
+                <div class="ba-main mini"><p class="rx-title">Claim issue <span class="ba-chip ba-chip--work">In progress</span></p>
+                  <ol class="ba-timeline"><li class="is-done"><span>Sent by the practice</span><time>9:12</time></li><li class="is-done"><span>Claims team took it</span><time>9:40</time></li><li class="is-done"><span>Payer called, reference saved</span><time>10:05</time></li><li><span>Waiting on the payer</span><time>Next</time></li></ol></div>
+              </div>
+            </figure>
+          </li>
+        </ol>
       </div>
-      <div class="demo-row">
-        <div class="demo-tabs" role="tablist" aria-label="Pick an app">
-          <button role="tab" id="tab-ba" aria-controls="app-ba" aria-selected="true">Billing Assistant</button>
-          <button role="tab" id="tab-cr" aria-controls="app-cr" aria-selected="false" tabindex="-1">Credentialing</button>
-        </div>
+      <div class="mo-pc__visuals frame"></div>
+    </div>
+  </section>
+
+  <!-- FEATURES (four up): Billing Assistant tools; the fee calculator and Ask Vici run on their own (demo.js) -->
+  <section class="section" id="tools" aria-labelledby="tools-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="tools-h">Billing Assistant tools. <span class="muted">In every plan.</span></h2>
+        <p><a class="link" href="#pricing">See Billing Assistant pricing</a></p>
+      </div>
+      <div class="grid">
+          <article class="card card--row card--open span-3">
+            <h3>Fee calculator for client costs</h3>
+            <p>What the client owes, from your fee schedule and the benefit check.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
+              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="The fee calculator working through a 90837 visit on Sample-Aetna: $118 allowed, $25 copay, $40 toward the deductible, 20% coinsurance; the client owes $75.60">
+                <div class="mini" data-live-calc>
+                  <div class="ba-sumline"><span>Sample-Aetna · 90837</span><b>$118.00</b></div>
+                  <div class="ba-sumline"><span>Copay</span><b data-lc="copay">$25.00</b></div>
+                  <div class="ba-sumline"><span>Toward deductible</span><b data-lc="ded">$40.00</b></div>
+                  <div class="ba-sumline"><span>Coinsurance 20%</span><b data-lc="coins">$10.60</b></div>
+                  <div class="ba-owes live-owes" data-lc-box><span>Client owes</span><b data-lc="owes">$75.60</b></div>
+                </div>
+              </div>
+            </div></div></div>
+          </article>
+          <article class="card card--row card--open span-3">
+            <h3>Ask Vici, with sources</h3>
+            <p>Answers only from Vici's approved library, with the article named. Coming next.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
+              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="Ask Vici answering 'Do pack units expire?': pack units last 90 days and plan units are used first, with its source, Plans and packs">
+                <div class="mini ba-ask" data-live-ask>
+                  <p class="ba-q">Do pack units expire?</p>
+                  <div class="ba-a"><span data-la>Yes. Pack units last 90 days, and plan units are used first.</span><span class="ba-src">Source: Plans and packs</span></div>
+                </div>
+              </div>
+            </div></div></div>
+          </article>
+          <article class="card card--row card--open span-3">
+            <h3>Insurance card photos read for you</h3>
+            <p>Add the front and back; Vici fills in the details for you to check.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
+              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A benefits check with insurance card photos added; the member ID and group number are filled in for checking">
+                <div class="mini"><p class="rx-title">Insurance card <span class="ba-chip ba-chip--done">Read</span></p>
+                  <div class="ba-grid2"><div class="ba-card ba-cardimg"><small>Front</small></div><div class="ba-card ba-cardimg"><small>Back</small></div></div>
+                  <div class="ba-sumline"><span>Payer</span><b>Aetna</b></div>
+                  <div class="ba-sumline"><span>Member ID</span><b>Check ✓</b></div></div>
+              </div>
+            </div></div></div>
+          </article>
+          <article class="card card--row card--open span-3">
+            <h3>Screen share inside the portal</h3>
+            <p>Approve, pick a screen, and Vic's team can only look. The red bar stops it any time.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
+              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A client's screen share in the portal: a red bar showing Vici is viewing your screen for 4 minutes, with a Stop sharing button">
+                <div class="mini"><div class="ba-redbar"><span><b>Vici is viewing your screen</b><small>View only · 4:12</small></span><span class="ba-stop">Stop sharing</span></div>
+                  <div class="ba-sumline"><span>Request</span><b>Claim issue #1046</b></div>
+                  <div class="ba-sumline"><span>Voice</span><b>Optional</b></div>
+                  <div class="ba-sumline"><span>Needs</span><b>Signed BAA</b></div></div>
+              </div>
+            </div></div></div>
+          </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- BILLING DEMO: clickable, made-up data, open to everyone (demo.js runs it; nothing is sent anywhere) -->
+  <section class="section demo-sec" id="demo" aria-labelledby="demo-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="demo-h" class="span-5">Try Billing Assistant. <span class="muted">Click anything.</span></h2>
+        <p class="t-lead span-6 start-7">The same screens your team gets, with a made-up practice. Send a request, run the fee calculator or ask Vici a question. Nothing you type leaves this page.</p>
       </div>
       <div class="ui demo rx rx-frame" id="try">
         <div class="demo-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span data-demo-url>billing.vicipractice.com</span><button type="button" class="demo-tour" data-tour-toggle aria-pressed="false">Take the tour</button><button type="button" class="demo-tour demo-reset" data-reset title="Start over with the made-up practice">Reset demo</button><button type="button" class="demo-tour demo-full" data-full aria-pressed="false" title="Fill the screen with the demo (Esc to exit)"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span>Full screen</span></button><em>Demo</em></div>
         <div class="demo-body">
           <!-- Billing Assistant -->
-          <div class="ba" id="app-ba" role="tabpanel" aria-labelledby="tab-ba">
+          <div class="ba" id="app-ba">
             <nav class="ba-side" aria-label="Billing Assistant menu">
               <div class="ba-brand"><span class="ba-tile" aria-hidden="true">V</span><span><b>Vici</b><small>Billing Assistant</small></span></div>
               <p class="ba-prac">Riverbend Therapy Group</p>
@@ -345,114 +444,7 @@
               <div class="ba-toast" data-toast hidden role="status"></div>
             </div>
           </div>
-          <!-- Credentialing: its screens come from cr-markup.js once the visitor accepts the demo terms -->
-          <div class="cr" id="app-cr" role="tabpanel" aria-labelledby="tab-cr" hidden></div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PINNED-CHAPTERS: how billing with Vici goes, each step as the app shows it -->
-  <section class="section" id="how" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="how-h">
-    <div class="wrap mo-pc__grid">
-      <div class="mo-pc__text">
-        <h2 id="how-h">How billing with Vici works</h2>
-        <ol class="mo-pc__steps">
-          <li class="mo-pc__step">
-            <h3>A plan with set monthly units</h3>
-            <p>Each plan includes benefit checks, claim problems and formal appeals, shared by everyone in your practice.</p>
-            <figure class="mo-pc__visual">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="Billing Assistant's plan screen: 6 benefit checks, 2 claim problems and 0 formal appeals left">
-                <div class="ba-main mini"><p class="rx-title">What you have left</p>
-                  <div class="ba-left"><div><b>6</b><span>benefit checks</span></div><div><b>2</b><span>claim problems</span></div><div><b>0</b><span>formal appeals</span></div></div>
-                  <p class="ba-note">Plan units reset each month. Pack units last 90 days.</p></div>
-              </div>
-            </figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Requests that say what they count as</h3>
-            <p>Pick the task and see what it uses from your plan before you send it. No surprise charges.</p>
-            <figure class="mo-pc__visual">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="Billing Assistant's new request screen: a benefits check that counts as 1 benefit check">
-                <div class="ba-main mini"><span class="ba-ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><p class="rx-title">Benefits check</p><p class="ba-note" style="margin-top:0">We verify a client's mental health benefits, network status and what they'll owe.</p><p class="ba-count" style="margin-top:6px">Counts as 1 benefit check</p></div>
-              </div>
-            </figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Every step on the request</h3>
-            <p>Who took it, what they did and when. Patient details stay in the portal, never in email.</p>
-            <figure class="mo-pc__visual">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A claim issue request with its steps: sent, taken by the claims team, payer called, waiting on the payer">
-                <div class="ba-main mini"><p class="rx-title">Claim issue <span class="ba-chip ba-chip--work">In progress</span></p>
-                  <ol class="ba-timeline"><li class="is-done"><span>Sent by the practice</span><time>9:12</time></li><li class="is-done"><span>Claims team took it</span><time>9:40</time></li><li class="is-done"><span>Payer called, reference saved</span><time>10:05</time></li><li><span>Waiting on the payer</span><time>Next</time></li></ol></div>
-              </div>
-            </figure>
-          </li>
-        </ol>
-      </div>
-      <div class="mo-pc__visuals frame"></div>
-    </div>
-  </section>
-
-  <!-- FEATURES (four up): Billing Assistant tools; the fee calculator and Ask Vici run on their own (demo.js) -->
-  <section class="section" id="tools" aria-labelledby="tools-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="tools-h">Billing Assistant tools. <span class="muted">In every plan.</span></h2>
-        <p><a class="link" href="#pricing">See Billing Assistant pricing</a></p>
-      </div>
-      <div class="grid">
-          <article class="card card--row card--open span-3">
-            <h3>Fee calculator for client costs</h3>
-            <p>What the client owes, from your fee schedule and the benefit check.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="The fee calculator working through a 90837 visit on Sample-Aetna: $118 allowed, $25 copay, $40 toward the deductible, 20% coinsurance; the client owes $75.60">
-                <div class="mini" data-live-calc>
-                  <div class="ba-sumline"><span>Sample-Aetna · 90837</span><b>$118.00</b></div>
-                  <div class="ba-sumline"><span>Copay</span><b data-lc="copay">$25.00</b></div>
-                  <div class="ba-sumline"><span>Toward deductible</span><b data-lc="ded">$40.00</b></div>
-                  <div class="ba-sumline"><span>Coinsurance 20%</span><b data-lc="coins">$10.60</b></div>
-                  <div class="ba-owes live-owes" data-lc-box><span>Client owes</span><b data-lc="owes">$75.60</b></div>
-                </div>
-              </div>
-            </div></div></div>
-          </article>
-          <article class="card card--row card--open span-3">
-            <h3>Ask Vici, with sources</h3>
-            <p>Answers only from Vici's approved library, with the article named. Coming next.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="Ask Vici answering 'Do pack units expire?': pack units last 90 days and plan units are used first, with its source, Plans and packs">
-                <div class="mini ba-ask" data-live-ask>
-                  <p class="ba-q">Do pack units expire?</p>
-                  <div class="ba-a"><span data-la>Yes. Pack units last 90 days, and plan units are used first.</span><span class="ba-src">Source: Plans and packs</span></div>
-                </div>
-              </div>
-            </div></div></div>
-          </article>
-          <article class="card card--row card--open span-3">
-            <h3>Insurance card photos read for you</h3>
-            <p>Add the front and back; Vici fills in the details for you to check.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A benefits check with insurance card photos added; the member ID and group number are filled in for checking">
-                <div class="mini"><p class="rx-title">Insurance card <span class="ba-chip ba-chip--done">Read</span></p>
-                  <div class="ba-grid2"><div class="ba-card ba-cardimg"><small>Front</small></div><div class="ba-card ba-cardimg"><small>Back</small></div></div>
-                  <div class="ba-sumline"><span>Payer</span><b>Aetna</b></div>
-                  <div class="ba-sumline"><span>Member ID</span><b>Check ✓</b></div></div>
-              </div>
-            </div></div></div>
-          </article>
-          <article class="card card--row card--open span-3">
-            <h3>Screen share inside the portal</h3>
-            <p>Approve, pick a screen, and Vic's team can only look. The red bar stops it any time.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A client's screen share in the portal: a red bar showing Vici is viewing your screen for 4 minutes, with a Stop sharing button">
-                <div class="mini"><div class="ba-redbar"><span><b>Vici is viewing your screen</b><small>View only · 4:12</small></span><span class="ba-stop">Stop sharing</span></div>
-                  <div class="ba-sumline"><span>Request</span><b>Claim issue #1046</b></div>
-                  <div class="ba-sumline"><span>Voice</span><b>Optional</b></div>
-                  <div class="ba-sumline"><span>Needs</span><b>Signed BAA</b></div></div>
-              </div>
-            </div></div></div>
-          </article>
       </div>
     </div>
   </section>
@@ -555,6 +547,23 @@
               </ul></div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREDENTIALING DEMO: opens after the visitor accepts the demo terms (demo.js, the agreement) -->
+  <section class="section demo-sec" id="demo-cred" aria-labelledby="demo-cred-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="demo-cred-h" class="span-5">Try Credentialing. <span class="muted">Click anything.</span></h2>
+        <p class="t-lead span-6 start-7">See it as a credentialing company running two practices, or as the practice's own team. Find who takes a client's insurance, track applications and mark renewals done. You'll accept the demo terms first.</p>
+      </div>
+      <div class="ui demo rx rx-frame" id="try-cred">
+        <div class="demo-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span data-demo-url>app.vicipractice.com</span><button type="button" class="demo-tour" data-tour-toggle aria-pressed="false">Take the tour</button><button type="button" class="demo-tour demo-reset" data-reset title="Start over with the made-up practice">Reset demo</button><button type="button" class="demo-tour demo-full" data-full aria-pressed="false" title="Fill the screen with the demo (Esc to exit)"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span>Full screen</span></button><em>Demo</em></div>
+        <div class="demo-body">
+          <!-- Credentialing: its screens come from cr-markup.js once the visitor accepts the demo terms -->
+          <div class="cr" id="app-cr"></div>
         </div>
       </div>
     </div>
@@ -696,7 +705,7 @@
           <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">V</span>Vici</a>
           <p class="footer__lede">Billing and credentialing apps for mental health practices.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Apps</h3><ul><li><a href="#demo">Demo</a></li><li><a href="#tools">Billing tools</a></li><li><a href="#credentialing">Credentialing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Apps</h3><ul><li><a href="#demo">Billing demo</a></li><li><a href="#tools">Billing tools</a></li><li><a href="#credentialing">Credentialing</a></li><li><a href="#demo-cred">Credentialing demo</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Pricing</h3><ul><li><a href="#pricing-billing">Billing prices</a></li><li><a href="#pricing-cred">Credentialing prices</a></li><li><a href="#how">How billing works</a></li></ul></div>
         <div class="span-2 footer__col"><h3>About</h3><ul><li><a href="#about">About Vic</a></li><li><a href="#questions">Questions</a></li><li><a href="terms.html">Terms of use</a></li><li><a href="terms.html#demo-terms">Demo terms</a></li><li><a href="terms.html#privacy">Privacy</a></li></ul></div>
         <div class="span-2 footer__col" id="signin"><h3>Existing users: sign in</h3><ul><li><a href="https://billing.vicipractice.com">Billing Assistant</a></li><li><a href="https://app.vicipractice.com">Credentialing</a></li></ul></div>
@@ -712,6 +721,6 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="demo.min.js?v=13"></script>
+<script type="module" src="demo.min.js?v=14"></script>
 </body>
 </html>
