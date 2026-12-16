@@ -18,33 +18,51 @@ const isBa = app => app === ba;
 const current = () => (ba.hidden ? cr : ba);
 
 /* ======================= tips, guides and the tour (as in both apps) ======================= */
+// A step: s = the screen it shows (null: stay where you are), g = the data-guide it lights, t = what it says,
+// pos = where the bubble sits ('side': right of the target, 'tr': top right inside it), prep = sets the screen up.
+// Clicking the lit target does what it says; the tour moves on when that changes the screen, or when the next step
+// is a "click this in the sidebar" step. Clicks that stay on the screen (typing, a card photo) leave the tour where it is.
+const nav = (g, label) => ({ s: null, g, t: `Click <b>${label}</b> in the sidebar.`, pos: 'side' });
 const GUIDES = {
   // Billing Assistant (vici-platform app/services/guides.py, practice-side guides)
   'client-new': { title: 'Send a request to Vici', kw: 'new request benefits check claim denial appeal question send help', steps: [
-    ['home', 'new-request-tile', 'Click Start a new request.'],
-    ['new', 'request-types', 'Pick what you need, or type a word like “denial” to find it.']] },
+    { s: 'home', g: 'new-request-tile', t: 'Click <b>Start a new request</b>.' },
+    { s: 'new', g: 'request-types', pos: 'tr', t: 'Type a word like “denial” to narrow the list, or click the request you need. Try <b>Benefits check</b>.' },
+    { s: 'details', g: 'details-form', pos: 'side', prep: () => ensurePick(), t: 'Fill in the details. Client answers are encrypted. Click <b>Add front photo</b>: the card is read and the plan fills in for you.' },
+    { s: 'details', g: 'counts-as', prep: () => ensurePick(), t: 'Before you send, you see how this request counts and what you have left.' },
+    { s: 'details', g: 'send', prep: () => { ensurePick(); sampleFill(); }, t: 'We filled anything you skipped with sample answers. Click <b>Send request</b>.' },
+    { s: 'req', g: 'req-main', pos: 'side', prep: () => ensureReq(), t: 'Your request opens with where it stands. Every step shows here, and you get an email.' },
+    { s: 'req', g: 'req-chat', prep: () => ensureReq(), t: 'Message the team here. Their answers come back to this conversation.' }] },
   'client-track': { title: 'Check on a request', kw: 'status track progress update where my requests', steps: [
-    ['requests', 'client-requests', "Every request you've sent, newest first, with where it stands. Click one to see every step."]] },
+    nav('nav-requests', 'My requests'),
+    { s: 'requests', g: 'client-requests', t: "Every request you've sent, newest first, with where it stands. Click one to open it." },
+    { s: 'req', g: 'req-main', pos: 'side', prep: () => ensureReq(), t: 'Each request shows every step and the details you sent, beside the conversation with the team.' }] },
   'units': { title: 'See what you have left', kw: 'units plan pack buy pay subscription credits billing left', steps: [
-    ['plans', 'credits-balance', 'What you have left. Plans and packs are below.']] },
+    nav('nav-plans', 'Plans and packs'),
+    { s: 'plans', g: 'credits-balance', t: 'What you have left this month. Need more? Add a pack below.' }] },
   'fee-calc': { title: 'Work out what a client owes', kw: 'fee estimate copay deductible coinsurance cost owe calculator', steps: [
-    ['fees', 'fee-calc', "Enter the client's benefits; the estimate updates as you type."]] },
+    nav('nav-fees', 'Fee calculator'),
+    { s: 'fees', g: 'fee-calc', t: "Pick the payer and code, then enter the client's benefits. What the client owes updates as you type." }] },
   'ask': { title: 'Ask Vici a billing question', kw: 'ask question ai answer library help rule', steps: [
-    ['ask', 'chat-bar', 'Ask a billing question here. Answers name their source, and nothing about a patient goes in.']] },
+    nav('nav-ask', 'Ask Vici'),
+    { s: 'ask', g: 'chat-bar', t: 'Click a suggested question above, or type your own here. Answers name their source, and questions about a patient are refused.' }] },
   'search': { title: 'Search or jump anywhere', kw: 'search find jump go to page quick command', steps: [
-    ['home', 'search', 'Search or jump anywhere, or press ⌘K (Ctrl K on Windows).']] },
+    { s: null, g: 'search', pos: 'side', t: 'Search or jump anywhere: click here or press ⌘K (Ctrl K on Windows).' }] },
   // Vici Credentialing
   'c-find': { title: "Find who can see a client's insurance", kw: 'who takes insurance lookup find provider scheduler front desk', steps: [
-    ['c-home', 'home-find', "Type the client's insurance and click Find providers."],
-    ['c-lookup', 'lookup-results', "In network first, then supervisory billing with the supervisor named. Pending providers aren't bookable yet."]] },
+    { s: 'c-home', g: 'home-find', t: "Type the client's insurance (try Aetna) and click <b>Find providers</b>." },
+    { s: 'c-lookup', g: 'lookup-results', prep: () => lookup(), t: "In network first, then supervisory billing with the supervisor named. Pending providers aren't bookable yet." }] },
   'c-network': { title: "See everyone's network status at once", kw: 'network status grid payer in network pending supervisory', steps: [
-    ['c-network', 'network-chips', "Who's in network with which payer, all on one screen. Click a status to pick out those providers."]] },
+    nav('nav-c-network', 'Network'),
+    { s: 'c-network', g: 'network-chips', t: "Who's in network with which payer, all on one screen. Click a status to pick out those providers." }] },
   'c-due': { title: 'Mark a renewal or attestation done', kw: 'due renewal attestation caqh license done expire', steps: [
-    ['c-due', 'due-list', "Click Done when it's renewed; the next date is set for you."]] },
+    nav('nav-c-due', 'Due'),
+    { s: 'c-due', g: 'due-list', t: "Click <b>Done</b> when it's renewed; the next date is set for you." }] },
   'c-search': { title: 'Search or jump anywhere', kw: 'search find jump go to page provider payer', steps: [
-    ['c-home', 'c-search', 'Search providers, payers and pages, or press ⌘K (Ctrl K on Windows).']] },
+    { s: null, g: 'c-search', pos: 'side', t: 'Search providers, payers and pages: click here or press ⌘K (Ctrl K on Windows).' }] },
 };
 const TOURS = { ba: ['client-new', 'client-track', 'units', 'fee-calc', 'ask', 'search'], cr: ['c-find', 'c-network', 'c-due', 'c-search'] };
+const tourLen = k => TOURS[k].reduce((n, g) => n + GUIDES[g].steps.length, 0);
 const TIPS = {
   home: ['Send us a request, follow every step, and see what you have left, all from here.', 'client-new'],
   new: ['Pick what you need. Benefits checks ask for the insurance card: a photo is enough.', 'client-new'],
@@ -96,22 +114,35 @@ function nextStep() {
   if (!tour) return;
   if (tour.i >= tour.steps.length - 1) endGuide(); else { tour.i += 1; drawStep(); }
 }
+const visibleScreen = () => { const s = $$('[data-screen]', current()).find(x => !x.hidden); return s && s.dataset.screen; };
 // the top bar's button: take the whole tour of the app on screen, or end it
 tourBtn?.addEventListener('click', () => { if (tour) endGuide(); else startGuide(TOURS[isBa(current()) ? 'ba' : 'cr']); });
-// clicking the highlighted button does what it says AND moves the tour on, as in the apps
+// clicking the lit target does what it says; the tour follows when the screen changed or a sidebar step is next
 demo.addEventListener('click', e => {
   if (!tour || !tour.el || bubble.contains(e.target)) return;
   const hit = e.target.closest('button, a');
-  if (hit && tour.el.contains(hit)) setTimeout(nextStep, 0);
+  if (!hit) return;
+  if (!tour.el.contains(hit)) {   // jumped ahead to what the next step lights (say, the sidebar link): follow along
+    const nx = tour.steps[tour.i + 1], nel = nx && $(`[data-guide="${nx.g}"]`, current());
+    if (!nel || !nel.contains(hit)) return;
+    tour.i += 1; tour.el = nel;
+  }
+  const before = visibleScreen(), i = tour.i;
+  setTimeout(() => {
+    if (!tour || tour.i !== i) return;
+    const next = tour.steps[i + 1];
+    if (!next || next.s === null || visibleScreen() !== before) nextStep();
+    else place(tour.el);
+  }, 0);
 }, true);
 function drawStep() {
   if (!tour) return;
-  const [screenName, target, text] = tour.steps[tour.i];
-  const app = screenName.startsWith('c-') ? cr : ba;
+  const st = tour.steps[tour.i];
+  const app = (st.s || st.g).startsWith('c-') || st.g.startsWith('nav-c-') ? cr : ba;
   if (app.hidden) pickApp(app === ba ? tabs[0] : tabs[1], true);
-  show(app, screenName);
-  if (screenName === 'c-lookup') lookup();
-  const el = $(`[data-guide="${target}"]`, app);
+  if (st.prep) st.prep();
+  if (st.s && visibleScreen() !== st.s) show(app, st.s);
+  const el = $(`[data-guide="${st.g}"]`, app);
   if (!el) { endGuide(); return; }
   tour.el = el;
   const main = $('.ba-main, .cr-main', app);
@@ -120,26 +151,48 @@ function drawStep() {
     if (er.bottom > mr.bottom - 8 || er.top < mr.top) main.scrollTop += er.top - mr.top - 24;
   }
   const n = tour.steps.length, last = tour.i === n - 1;
-  bubble.innerHTML = `<button type="button" class="rx-x" aria-label="Close the tour">×</button><p class="rx-step">Step ${tour.i + 1} of ${n}</p><p class="rx-text">${text}</p><div class="rx-do"><button type="button" class="rx-end" data-b="end">End tour</button>${tour.i ? '<button type="button" class="rx-btn rx-btn--quiet" data-b="back">Back</button>' : ''}<button type="button" class="rx-btn ${isBa(app) ? 'rx-btn--ba' : 'rx-btn--cr'}" data-b="next">${last ? 'Done' : 'Next'}</button></div>`;
+  bubble.dataset.pos = st.pos || '';
+  bubble.innerHTML = `<button type="button" class="rx-x" aria-label="Close the tour">×</button><p class="rx-step">Step ${tour.i + 1} of ${n}</p><p class="rx-text">${st.t}</p><div class="rx-do"><button type="button" class="rx-end" data-b="end">End tour</button>${tour.i ? '<button type="button" class="rx-btn rx-btn--quiet" data-b="back">Back</button>' : ''}<button type="button" class="rx-btn ${isBa(app) ? 'rx-btn--ba' : 'rx-btn--cr'}" data-b="next">${last ? 'Done' : 'Next'}</button></div>`;
   $('.rx-x', bubble).onclick = endGuide;
   $('[data-b="end"]', bubble).onclick = endGuide;
   $('[data-b="next"]', bubble).onclick = nextStep;
-  const back = $('[data-b="back"]', bubble); if (back) back.onclick = () => { tour.i -= 1; drawStep(); };
+  const back = $('[data-b="back"]', bubble);
+  if (back) back.onclick = () => {   // going back to a "click this" step shows the screen it started on
+    tour.i -= 1;
+    let j = tour.i; while (j > 0 && !tour.steps[j].s) j -= 1;
+    const s = tour.steps[j].s; if (s && !tour.steps[tour.i].s) show(appOf($(`[data-screen="${s}"]`)), s);
+    drawStep();
+  };
   spot.hidden = false; bubble.hidden = false;
   place(el);
   $('[data-b="next"]', bubble).focus({ preventScroll: true });
 }
 function place(el) {
-  const c = demo.getBoundingClientRect(), r = el.getBoundingClientRect(), pad = 6;
-  const top = r.top - c.top - pad, left = r.left - c.left - pad;
-  Object.assign(spot.style, { top: top + 'px', left: left + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
-  const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
-  let bt = top + r.height + pad * 2 + 10;
-  if (bt + bh > c.height - 8) bt = Math.max(8, top - bh - 10);
-  const bl = Math.min(Math.max(8, left), c.width - bw - 8);
+  const c = demo.getBoundingClientRect(), pad = 6, gap = 12;
+  let r = el.getBoundingClientRect();
+  const main = el.closest('.ba-main, .cr-main');
+  if (main) {   // light only the part you can see
+    const m = main.getBoundingClientRect();
+    const top = Math.max(r.top, m.top + 4), bottom = Math.min(r.bottom, m.bottom - 4);
+    r = { top, bottom, left: r.left, right: r.right, width: r.width, height: Math.max(0, bottom - top) };
+  }
+  const top = r.top - c.top - pad, left = r.left - c.left - pad, w = r.width + pad * 2, h = r.height + pad * 2;
+  Object.assign(spot.style, { top: top + 'px', left: left + 'px', width: w + 'px', height: h + 'px' });
+  const bw = bubble.offsetWidth, bh = bubble.offsetHeight, pos = bubble.dataset.pos;
+  const clampT = t => Math.min(Math.max(46, t), c.height - bh - 8), clampL = l => Math.min(Math.max(8, l), c.width - bw - 8);
+  let bt, bl;
+  if (c.width < 600) {   // phones: the bubble docks at the bottom of the window, clear of what you type into
+    const low = top + h > c.height - bh - 24 && top > bh + 60;
+    bt = low ? 46 : c.height - bh - 8; bl = 8;
+  } else if (pos === 'side' && left + w + gap + bw <= c.width - 8) { bt = clampT(top); bl = left + w + gap; }
+  else if (pos === 'side' || pos === 'tr') { bt = clampT(top + 10); bl = clampL(left + w - bw - 10); }
+  else if (top + h + gap + bh <= c.height - 8) { bt = top + h + gap; bl = clampL(left); }
+  else if (top - gap - bh >= 46) { bt = top - gap - bh; bl = clampL(left); }
+  else { bt = clampT(top + 10); bl = clampL(left + w - bw - 10); }
   Object.assign(bubble.style, { top: bt + 'px', left: bl + 'px' });
 }
 addEventListener('resize', () => { if (tour) drawStep(); });
+$$('.ba-main, .cr-main').forEach(m => m.addEventListener('scroll', () => { if (tour && tour.el && m.contains(tour.el)) place(tour.el); }, { passive: true }));
 
 /* the take-the-tour prompt, once per app */
 const prompted = new Set();
@@ -149,7 +202,7 @@ function showPrompt(app) {
   const key = isBa(app) ? 'ba' : 'cr';
   if (prompted.has(key)) { prompt.hidden = true; return; }
   prompted.add(key);
-  prompt.innerHTML = `<b>New here? Take the tour</b><p>${isBa(app) ? 'Seven stops through Billing Assistant, about a minute.' : 'Five stops through Credentialing, about a minute.'}</p><div><button type="button" class="rx-btn ${isBa(app) ? 'rx-btn--ba' : 'rx-btn--cr'}" data-t="go">Take the tour</button><button type="button" class="rx-btn rx-btn--quiet" data-t="no">No thanks</button></div>`;
+  prompt.innerHTML = `<b>New here? Take the tour</b><p>${isBa(app) ? `${tourLen('ba')} short steps through Billing Assistant, about two minutes.` : `${tourLen('cr')} short steps through Credentialing, about a minute.`}</p><div><button type="button" class="rx-btn ${isBa(app) ? 'rx-btn--ba' : 'rx-btn--cr'}" data-t="go">Take the tour</button><button type="button" class="rx-btn rx-btn--quiet" data-t="no">No thanks</button></div>`;
   $('[data-t="go"]', prompt).onclick = () => startGuide(TOURS[key]);
   $('[data-t="no"]', prompt).onclick = hidePrompt;
   prompt.hidden = false;
@@ -178,11 +231,11 @@ tabs.forEach((t, i) => {
     pickApp(next); next.focus();
   });
 });
+const NAV_OF = { details: 'new', req: 'requests' };
 function show(app, name) {
   $$('[data-screen]', app).forEach(s => { s.hidden = s.dataset.screen !== name; });
   $$('.ba-nav, .cr-nav', app).forEach(n => {
-    const base = name === 'details' ? 'new' : name;
-    if (n.dataset.go === base) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
+    if (n.dataset.go === (NAV_OF[name] || name)) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
   });
   drawTip(app, name);
   const main = $('.ba-main, .cr-main', app);
@@ -197,22 +250,38 @@ document.addEventListener('click', e => {
   show(appOf(b), b.dataset.go);
   if (b.dataset.go === 'c-lookup') lookup();
 });
+$('[data-reset]')?.addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search + '#try'); location.reload(); });
 
 /* ======================= Billing Assistant ======================= */
 const left = { bc: 6, cp: 2, fa: 0 };
 const unitName = { bc: ['benefit check', 'benefit checks'], cp: ['claim problem', 'claim problems'], fa: ['formal appeal', 'formal appeals'] };
+const units = (n, u) => `${n} ${unitName[u][n === 1 ? 0 : 1]}`;
+// request types as the app seeds them (vici-platform app/seed.py)
+const TYPES = {
+  benefits_check: { name: 'Benefits check', desc: "We verify a client's mental health benefits, network status and what they'll owe.", unit: 'bc', team: 'Benefits team', prov: 'Provider the client will see' },
+  policy_question: { name: 'Billing or policy question', desc: 'Ask our team a billing, coding or payer policy question.', unit: 'cp', team: 'Support team' },
+  consult: { name: 'Book consulting time', desc: 'A call or screen share with our team, right in the portal. Longer calls count as more.', unit: 'cp', team: 'Support team' },
+  claim_issue: { name: 'Claim issue: review, denial or appeal', desc: 'Claim reviews, denials and appeals. Upload claim images or EOB denials to speed up research.', unit: 'cp', team: 'Claims team', prov: 'Rendering provider' },
+};
 const requests = [
-  { id: 1046, title: 'Claim issue', sub: 'Claims team', st: 'work', age: '1h',
-    steps: [['Sent by Riley', '9:12', 1], ['Claims team took it', '9:40', 1], ['Payer called, reference saved', '10:05', 1], ['Waiting on the payer, follow-up in 14 days', 'Next', 0]] },
-  { id: 1045, title: 'Benefits check', sub: 'Benefits team', st: 'new', age: '20m',
-    steps: [['Sent by Riley', '11:02', 1], ['Waiting for the benefits team', 'Next', 0]] },
-  { id: 1041, title: 'Billing or policy question', sub: 'Claims team', st: 'done', age: '2d',
-    steps: [['Sent by Riley', 'Mon', 1], ['Answered by the claims team', 'Mon', 1], ['Closed: counted as 1 claim problem', 'Mon', 1]] },
+  { id: 1046, type: 'claim_issue', title: 'Claim issue: review, denial or appeal', sub: 'Claims team', st: 'work', age: '1h', opened: 'Today 9:12', count: [1, 'cp'],
+    fields: [['Type of issue', 'Denial'], ['Rendering provider', 'Dr. Ana Rivera, PsyD'], ['Client', 'Sample Client (made up)'], ['What\'s happening?', 'Denied as out of network, but the provider is in network.']],
+    steps: [['Sent by Riley', '9:12', 1], ['Claims team took it', '9:40', 1], ['Payer called, reference saved', '10:05', 1], ['Waiting on the payer, follow-up in 14 days', 'Next', 0]],
+    msgs: [['Riley Chen', '9:12', 'Denied as out of network for a November visit. She is in network with them.', 1], ['Morgan · Vici team', '10:05', "We called the payer and saved the call reference. They're reprocessing the claim; we'll check back in 14 days and update you here.", 0]] },
+  { id: 1045, type: 'benefits_check', title: 'Benefits check', sub: 'Benefits team', st: 'new', age: '20m', opened: 'Today 11:02', count: [1, 'bc'],
+    fields: [['What do you need?', 'Benefits only'], ['Provider the client will see', 'Jordan Lee, LCSW'], ['Insurance', 'Sample-Aetna (from card)'], ['Client', 'Sample Client (made up)']],
+    steps: [['Sent by Riley', '11:02', 1], ['Waiting for the benefits team', 'Next', 0]],
+    msgs: [['Riley Chen', '11:02', 'New client starting next week.', 1]] },
+  { id: 1041, type: 'policy_question', title: 'Billing or policy question', sub: 'Support team', st: 'done', age: '2d', opened: 'Mon 2:15', count: [1, 'cp'],
+    fields: [['Your question', 'Do we need a modifier for telehealth visits with Sample-BCBS?']],
+    steps: [['Sent by Riley', 'Mon', 1], ['Answered by the support team', 'Mon', 1], ['Closed: counted as 1 claim problem', 'Mon', 1]],
+    msgs: [['Riley Chen', 'Mon 2:15', 'Do we need a modifier for telehealth visits with Sample-BCBS?', 1], ['Sam · Vici team', 'Mon 3:40', "We checked the payer's current telehealth policy and attached it. Short version: yes, and the place of service changes too. Reply here if anything's unclear.", 0]] },
 ];
 const chip = st => `<span class="ba-chip ba-chip--${st}">${{ new: 'New', work: 'In progress', done: 'Done' }[st]}</span>`;
 function drawLeft() {
   $$('[data-left]', ba).forEach(el => { el.textContent = left[el.dataset.left]; });
   $$('[data-open-count]', ba).forEach(el => { el.textContent = requests.filter(r => r.st !== 'done').length; });
+  drawEst();
 }
 function drawLists() {
   const row = r => `<li><button data-req="${r.id}"><span><b style="font-weight:600">${esc(r.title)}</b><small>#${r.id} · ${r.sub}</small></span>${chip(r.st)}<span class="ba-age">${r.age}</span></button></li>`;
@@ -221,49 +290,178 @@ function drawLists() {
   $('[data-list="all"]', ba).innerHTML = requests.map(row).join('');
   $$('[data-req]', ba).forEach(b => b.addEventListener('click', () => openReq(+b.dataset.req)));
 }
-function openReq(id) {
+
+/* the request page: where it stands, the details (behind Show details, as in the app) and the conversation */
+let openId = null;
+function openReq(id, sent) {
   const r = requests.find(x => x.id === id);
-  show(ba, 'requests');
-  const d = $('[data-detail]', ba);
-  d.hidden = false;
-  d.innerHTML = `<p class="rx-title">${esc(r.title)} · #${r.id} ${chip(r.st)}</p><ol class="ba-timeline">${r.steps.map(s => `<li class="${s[2] ? 'is-done' : ''}"><span>${esc(s[0])}</span><time>${s[1]}</time></li>`).join('')}</ol>`;
+  openId = id;
+  $('[data-sent]', ba).hidden = !sent;
+  $('[data-r-title]', ba).textContent = r.title;
+  $('[data-r-meta]', ba).innerHTML = `${chip(r.st)} <span class="ba-age">#${r.id} · Opened ${esc(r.opened)} · ${r.sub}</span>`;
+  $('[data-r-steps]', ba).innerHTML = r.steps.map(s => `<li class="${s[2] ? 'is-done' : ''}"><span>${esc(s[0])}</span><time>${s[1]}</time></li>`).join('');
+  $('[data-r-fields]', ba).innerHTML = '<button type="button" class="ba-btn ba-btn--quiet ba-btn--sm" data-showdetails>Show details</button>';
+  $('[data-showdetails]', ba).onclick = () => {
+    $('[data-r-fields]', ba).innerHTML = `<dl class="ba-dl">${r.fields.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  };
+  $('[data-r-count]', ba).textContent = r.count ? `This request counts as ${units(r.count[0], r.count[1])}. We tell you before we start if that changes.` : "This request doesn't use your plan's units.";
+  drawThread(r);
+  show(ba, 'req');
 }
-let pick = { title: 'Benefits check', unit: 'bc' };
-function choose(title, unit) {
-  pick = { title, unit };
-  const n = left[unit];
-  $('[data-pick-title]', ba).textContent = title;
-  $('[data-pick-count]', ba).textContent = n > 0
-    ? `Counts as 1 ${unitName[unit][0]}. You'll have ${n - 1} ${unitName[unit][n - 1 === 1 ? 0 : 1]} left this month.`
-    : `Counts as 1 ${unitName[unit][0]}. You have none left: we'll ask before using a pack or billing it.`;
+function drawThread(r) {
+  const t = $('[data-thread]', ba);
+  t.innerHTML = r.msgs.length ? r.msgs.map(m => `<div class="ba-msg ${m[3] === 1 ? 'is-mine' : ''}"><span class="ba-who">${esc(m[0])} · ${esc(m[1])}</span>${esc(m[2])}</div>`).join('') : '<p class="ba-note">No messages yet.</p>';
+  t.scrollTop = t.scrollHeight;
+}
+$('[data-composer]', ba).addEventListener('submit', e => {
+  e.preventDefault();
+  const box = $('textarea', e.target), body = box.value.trim(), r = requests.find(x => x.id === openId);
+  if (!body || !r) return;
+  r.msgs.push(['Riley Chen', 'now', body, 1]);
+  if (!r.noted) { r.msgs.push(['Demo', 'now', 'In the real app the team answers here, and you get an email that links back to this page.', 2]); r.noted = true; }
+  box.value = ''; drawThread(r);
+});
+$('[data-again]', ba).addEventListener('click', () => choose(pick));
+function ensureReq() { if (visibleScreen() !== 'req' || !openId) openReq(requests[0].id); }
+
+/* the request form: each type's own fields (seed.py), suggest-as-you-type providers, card photos, how it counts */
+const form = $('[data-screen="details"]', ba);
+const F = k => $(`[data-f="${k}"]`, form);
+let pick = 'benefits_check';
+const PROVIDERS_BA = ['Dr. Ana Rivera, PsyD', 'Jordan Lee, LCSW'];
+let provChips = [], cardDone = false, files = [];
+const shown = el => { for (let x = el; x && x !== form; x = x.parentElement) if (x.hidden) return false; return true; };
+function syncShow() {
+  $$('[data-show]', form).forEach(el => {
+    const [k, v] = el.dataset.show.split(':');
+    const forOk = !el.dataset.for || el.dataset.for.split(' ').includes(pick);
+    el.hidden = !forOk || F(k).value !== v;
+  });
+}
+function estimate() {
+  if (pick === 'claim_issue' && F('issue_type').value === 'Appeal') return [1, 'fa'];
+  if (pick === 'consult' && F('length').value === '60 minutes') return [2, 'cp'];
+  return [1, TYPES[pick].unit];
+}
+function drawEst() {
+  const [n, u] = estimate();
+  const est = $('[data-est]', ba); if (!est) return;
+  est.textContent = units(n, u).replace(/^./, c => c.toUpperCase());
+  const have = `${units(left.bc, 'bc')}, ${units(left.cp, 'cp')} and ${units(left.fa, 'fa')}`;
+  $('[data-bal]', ba).textContent = `You have ${have}. Units are used only when our team starts working. We confirm how a request counts before we start; if something turns out bigger, we'll ask you first.`;
+}
+function drawChips() {
+  $('[data-chiplist]', form).innerHTML = provChips.map((p, i) => `<li>${esc(p)}<button type="button" aria-label="Remove ${esc(p)}" data-rm="${i}">×</button></li>`).join('');
+  $$('[data-rm]', form).forEach(b => b.onclick = () => { provChips.splice(+b.dataset.rm, 1); drawChips(); });
+  F('provider').hidden = provChips.length > 0;
+}
+function choose(key) {
+  pick = key;
+  const T = TYPES[key];
+  $('[data-pick-title]', ba).textContent = T.name;
+  $('[data-pick-desc]', ba).textContent = T.desc;
+  $$('[data-for]', form).forEach(el => { if (!el.dataset.show) el.hidden = !el.dataset.for.split(' ').includes(key); });
+  if (T.prov) $('[data-prov-label]', form).textContent = T.prov;
+  clearErrs(); syncShow(); drawEst();
   show(ba, 'details');
 }
-$$('[data-pick]', ba).forEach(b => b.addEventListener('click', () => choose(b.dataset.pick, b.dataset.unit)));
+function ensurePick() { if (visibleScreen() !== 'details') choose(pick); }
+// the tour fills what's still empty with made-up answers, so Send works on the first click
+function sampleFill() {
+  const SAMPLE = { check_type: 'Benefits only', service_type: 'Therapy and evaluation', issue_type: 'Denial', length: '30 minutes', supervisory: 'No',
+    topic: 'Walk us through reading an EOB.', question: 'Does this payer cover 90837 on telehealth?', details: 'Denied as out of network; the provider is in network.',
+    first: 'Sample', last: 'Client', dob: '1990-01-01', dos: '2026-12-01', supervisor: 'Dr. Ana Rivera, PsyD', cname: 'Riley Chen', cemail: 'riley@riverbend.example', cphone: '(555) 123-4567' };
+  $$('[data-req]', form).filter(shown).forEach(el => { if (!el.value.trim() && SAMPLE[el.dataset.f]) { el.value = SAMPLE[el.dataset.f]; clearErr(el); } });
+  if (shown(F('provider').closest('.ba-field')) && !provChips.length) { provChips = [PROVIDERS_BA[1]]; drawChips(); clearErr(F('provider')); }
+  if (pick === 'benefits_check' && !F('ins').value.trim()) $('[data-slot="front"]', form).click();
+  syncShow(); drawEst(); $('[data-errs]', ba).hidden = true;
+}
+$$('[data-pick]', ba).forEach(b => b.addEventListener('click', () => choose(b.dataset.pick)));
+$$('select', form).forEach(s => s.addEventListener('change', () => { syncShow(); drawEst(); }));
+F('cphone').value = '(555) 123-4567';
+// card photos: the demo uses a sample card; the app reads it (Textract, under the BAA) and fills the plan in
+$$('[data-slot]', form).forEach(b => b.addEventListener('click', () => {
+  const front = b.dataset.slot === 'front';
+  b.classList.add('is-set');
+  b.innerHTML = front
+    ? '<span class="ba-card-img"><b>SAMPLE HEALTH PLAN</b><span>Member SAMPLE-0000<br>Group 000000 · Open Access</span></span><b>Front added · Remove</b>'
+    : '<span class="ba-card-img ba-card-img--back"><b>Claims and provider services</b><span>Sample card, made up for the demo</span></span><b>Back added · Remove</b>';
+  if (front && !cardDone) setTimeout(() => {
+    F('ins').value = 'Sample-Aetna'; F('member').value = 'SAMPLE-0000';
+    $$('[data-from]', form).forEach(x => { x.hidden = false; });
+    cardDone = true; clearErr(F('ins'));
+  }, reduced ? 0 : 700);
+}));
+$('[data-addfile]', form).addEventListener('click', () => { files.push(files.length ? `sample-claim-image-${files.length}.pdf` : 'sample-eob.pdf'); drawFiles(); });
+function drawFiles() {
+  $('[data-filelist]', form).innerHTML = files.map((f, i) => `<li><span>${esc(f)} · 84 KB</span><button type="button" data-rmf="${i}">Remove</button></li>`).join('');
+  $$('[data-rmf]', form).forEach(b => b.onclick = () => { files.splice(+b.dataset.rmf, 1); drawFiles(); });
+}
+function clearErr(el) { el.removeAttribute('aria-invalid'); el.closest('.ba-field')?.querySelector('.ba-err')?.remove(); }
+function clearErrs() { $('[data-errs]', ba).hidden = true; $$('[aria-invalid]', form).forEach(clearErr); }
+function labelOf(el) {
+  const sp = el.closest('.ba-field').querySelector(':scope > span');
+  return (sp.querySelector('b') || sp).textContent.replace(/\(required\)|from card/g, '').replace(/Pick from.*$/, '').trim();
+}
+function validate() {
+  clearErrs();
+  const errs = [];
+  const bad = (el, msg) => {
+    el.setAttribute('aria-invalid', 'true');
+    el.closest('.ba-field').insertAdjacentHTML('beforeend', `<span class="ba-err">${esc(msg)}</span>`);
+    errs.push([el, msg]);
+  };
+  $$('[data-req]', form).filter(shown).forEach(el => { if (!el.value.trim()) bad(el, `${labelOf(el)} is required.`); });
+  const prov = F('provider');
+  if (shown(prov.closest('.ba-field')) && !provChips.length) { prov.hidden = false; bad(prov, `${labelOf(prov)} is required.`); }
+  if (pick === 'benefits_check' && !F('ins').value.trim()) bad(F('ins'), 'Add a photo of the card, or type the insurance company.');
+  const email = F('cemail'); if (email.value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) bad(email, 'Enter an email like name@practice.com.');
+  if (!errs.length) return true;
+  const box = $('[data-errs]', ba);
+  box.innerHTML = `<strong>A few things need your attention:</strong> what you typed is still here.<ul>${errs.map((e, i) => `<li><a data-errlink="${i}">${esc(e[1])}</a></li>`).join('')}</ul>`;
+  box.hidden = false;
+  $$('[data-errlink]', box).forEach(a => a.onclick = () => errs[+a.dataset.errlink][0].focus());
+  $('.ba-main', ba).scrollTop = 0;
+  return false;
+}
+$$('input, textarea, select', form).forEach(el => el.addEventListener('input', () => { if (el.getAttribute('aria-invalid')) clearErr(el); }));
+function addRequest(type, opts = {}) {
+  const T = TYPES[type], [n, u] = opts.count || [1, T.unit];
+  if (left[u] >= n) left[u] -= n;
+  const id = Math.max(...requests.map(r => r.id)) + 1;
+  requests.unshift({ id, type, title: T.name, sub: T.team, st: 'new', age: 'now', opened: 'just now', count: [n, u], fields: opts.fields || [],
+    steps: [[opts.note || 'Sent by Riley', 'now', 1], [`Waiting for the ${T.team.toLowerCase()}`, 'Next', 0]], msgs: opts.msgs || [] });
+  drawLists(); drawLeft();
+  return id;
+}
+$('[data-send]', ba).addEventListener('click', () => {
+  if (!validate()) return;
+  const fields = [];
+  $$('.ba-field', form).filter(shown).forEach(f => {
+    const el = $('input, select, textarea', f);
+    if (!el || ['cname', 'cemail', 'cphone', 'note'].includes(el.dataset.f)) return;
+    const v = 'provider' in el.dataset ? provChips.join(', ') : el.value.trim();
+    if (v) fields.push([labelOf(el), v]);
+  });
+  if (files.length) fields.push(['Files', files.join(', ')]);
+  const note = F('note').value.trim();
+  const id = addRequest(pick, { count: estimate(), fields, msgs: note ? [['Riley Chen', 'now', note, 1]] : [] });
+  openReq(id, true);
+  toast(`Request #${id} sent. You'll see every step here.`);
+});
+// providers: suggest from the practice's list, Tab or Enter adds a chip, a new name is added as typed
+function addProv() { const v = F('provider').value.trim(); if (v) { provChips = [v]; F('provider').value = ''; drawChips(); clearErr(F('provider')); } }
 // "type a word to search" on New request
 const typeFilter = $('[data-type-filter]', ba);
 typeFilter?.addEventListener('input', () => {
   const q = typeFilter.value.trim().toLowerCase();
-  $$('[data-pick]', ba).forEach(b => { b.hidden = q && !(b.dataset.pick + ' ' + b.dataset.kw).toLowerCase().includes(q); });
+  $$('[data-pick]', ba).forEach(b => { b.hidden = q && !(b.textContent + ' ' + b.dataset.kw).toLowerCase().includes(q); });
 });
 function toast(msg) {
   const t = $('[data-toast]', ba);
   t.textContent = msg; t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3200);
 }
-function addRequest(title, unit, note) {
-  if (unit && left[unit] > 0) left[unit] -= 1;
-  const id = Math.max(...requests.map(r => r.id)) + 1;
-  const team = unit === 'bc' ? 'Benefits team' : 'Claims team';
-  requests.unshift({ id, title, sub: team, st: 'new', age: 'now', steps: [[note || 'Sent by Riley', 'now', 1], [`Waiting for the ${team.toLowerCase()}`, 'Next', 0]] });
-  drawLists(); drawLeft();
-  return id;
-}
-$('[data-send]', ba).addEventListener('click', () => {
-  const id = addRequest(pick.title, pick.unit);
-  show(ba, 'requests');
-  $('[data-detail]', ba).hidden = true;
-  toast(`Request #${id} sent. You'll see every step here.`);
-});
 $('[data-pack]', ba).addEventListener('click', () => {
   left.bc += 4; left.cp += 3; left.fa += 1; drawLeft();
   toast('Boost Pack added: 4 benefit checks, 3 claim problems, 1 formal appeal.');
@@ -316,7 +514,7 @@ function looksLikePatient(q) {
   return name || other;
 }
 function answer(q) {
-  if (looksLikePatient(q)) return { a: "I can't look at client details here. Ask about the rule, never a patient, or send this to the Vici team as a claim issue.", src: null, send: 'Claim issue' };
+  if (looksLikePatient(q)) return { a: "I can't look at client details here. Ask about the rule, never a patient, or send this to the Vici team as a claim issue.", src: null, send: 'claim_issue' };
   const words = q.toLowerCase().replace(/[^a-z0-9 -]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w));
   let best = null, score = 0;
   KB.forEach(item => {
@@ -324,7 +522,7 @@ function answer(q) {
     const s = words.filter(w => k.some(x => x === w || (w.length > 3 && x.startsWith(w.slice(0, 4))))).length;
     if (s > score) { score = s; best = item; }
   });
-  if (!best) return { a: "No article covers this yet, so I won't guess. I can send it to the Vici team as a billing question.", src: null, send: 'Billing or policy question' };
+  if (!best) return { a: "No article covers this yet, so I won't guess. I can send it to the Vici team as a billing question.", src: null, send: 'policy_question' };
   return best;
 }
 let typing, finishPrev = null;
@@ -340,7 +538,7 @@ function ask(q) {
   finishPrev = finish;
   const sendBtn = $('[data-sendteam]', box);
   if (sendBtn) sendBtn.onclick = () => {
-    const id = addRequest(sendBtn.dataset.sendteam, 'cp', 'Sent from Ask Vici');
+    const id = addRequest(sendBtn.dataset.sendteam, { note: 'Sent from Ask Vici', fields: [['Sent from', 'Ask Vici (the question stays in the chat)']] });
     sendBtn.replaceWith(Object.assign(document.createElement('span'), { className: 'ba-src', textContent: `Sent as request #${id}` }));
     toast(`Request #${id} sent to the Vici team.`);
   };
@@ -467,6 +665,8 @@ function suggest(input, options, onPick) {
 }
 suggest($('[data-q]', cr), PAYERS, lookup);
 suggest($('[data-home-q]', cr), PAYERS, homeFind);
+suggest(F('provider'), PROVIDERS_BA, addProv);
+suggest(F('ins'), ['Sample-Aetna', 'Sample-BCBS', 'Sample-Cigna', 'Medicare'], () => {});
 
 /* ======================= Search or jump (⌘K) ======================= */
 const pal = document.createElement('div');
@@ -478,7 +678,7 @@ let palItems = [], palSel = 0;
 function entries(app) {
   if (isBa(app)) return [
     ...[['Home', 'home'], ['New request', 'new'], ['My requests', 'requests'], ['Plans and packs', 'plans'], ['Fee calculator', 'fees'], ['Ask Vici', 'ask']].map(([l, go]) => ({ label: l, kind: 'Page', run: () => show(ba, go) })),
-    ...$$('[data-pick]', ba).map(b => ({ label: 'New request: ' + b.dataset.pick, kw: b.dataset.kw, kind: 'Request type', run: () => choose(b.dataset.pick, b.dataset.unit) })),
+    ...$$('[data-pick]', ba).map(b => ({ label: 'New request: ' + TYPES[b.dataset.pick].name, kw: b.dataset.kw, kind: 'Request type', run: () => choose(b.dataset.pick) })),
     ...requests.map(r => ({ label: `${r.title} #${r.id}`, kind: 'Request', run: () => openReq(r.id) })),
     ...Object.entries(GUIDES).filter(([k]) => !k.startsWith('c-')).map(([k, g]) => ({ label: g.title, kw: g.kw, guide: k, run: () => startGuide([k]) })),
   ];
@@ -524,7 +724,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ======================= start ======================= */
-drawLeft(); drawLists(); calc(); drawGrid(); lookup(); drawDue();
+drawLeft(); drawLists(); calc(); drawGrid(); lookup(); drawDue(); choose('benefits_check');
 show(ba, 'home'); show(cr, 'c-home');
 showPrompt(ba);
 
