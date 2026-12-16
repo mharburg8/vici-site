@@ -3,6 +3,7 @@
 // the spotlight guides, Search or jump (⌘K), suggest-as-you-type. Everything is made up and stays in this page:
 // no network calls, no storage, no client details.
 
+import BA_HTML from './ba-markup.js';
 import CR_HTML from './cr-markup.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -15,18 +16,21 @@ let pausedAll = false;
 // Two demo windows: Billing Assistant after the billing sections, Credentialing after the credentialing ones.
 // The tour, search and prompt live in whichever window you're using (curApp).
 const demos = $$('.demo');
-const ba = $('#app-ba');
-const cr = $('#app-cr');
-cr.innerHTML = CR_HTML;   // the Credentialing screens live in the script, not the page source
+// Each app has its own page; the other app is built off-page (never shown) so the shared code runs unchanged.
+const offPage = cls => Object.assign(document.createElement('div'), { className: cls });
+const ba = $('#app-ba') || offPage('ba');
+const cr = $('#app-cr') || offPage('cr');
+ba.innerHTML = BA_HTML;   // both apps' screens live in the script, not the page source
+cr.innerHTML = CR_HTML;
 const appOf = el => el.closest('.ba, .cr');
 const isBa = app => app === ba;
 const winOf = app => app.closest('.demo');
 const appIn = win => $('.ba, .cr', win);
-let curApp = ba;
-let demo = winOf(ba);
+let curApp = winOf(ba) ? ba : cr;
+let demo = winOf(curApp);
 const current = () => curApp;
 function activate(app) {
-  if (curApp === app) return;
+  if (curApp === app || !winOf(app)) return;
   if (tour) endGuide();
   closePalette(); hidePrompt();
   curApp = app; demo = winOf(app);
@@ -1054,7 +1058,7 @@ const gateForm = $('form', gate), gateErr = $('.cr-gate__err', gate);
 function lockCr() { cr.classList.toggle('is-locked', !crAgreed); gate.hidden = crAgreed; }
 const crLocked = () => !crAgreed;
 function showGate() { activate(cr); endGuide(); hidePrompt(); closePalette(); lockCr(); $('input', gate).focus({ preventScroll: true }); }
-$('[data-gate-back]', gate).addEventListener('click', () => { activate(ba); winOf(ba).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); });
+$('[data-gate-back]', gate).addEventListener('click', () => { location.href = 'billing.html#demo'; });
 gateForm.addEventListener('submit', async e => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(gateForm));

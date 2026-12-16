@@ -1,4 +1,4 @@
-// Builds demo.min.js, the scrambled script the page loads. The Credentialing screens (cr-markup.js) go in encoded,
+// Builds demo.min.js, the scrambled script the page loads. Both apps' screens (ba-markup.js, cr-markup.js) go in encoded,
 // so they aren't readable text in the file. A speed bump for copiers and scrapers, not a lock. Run: npm run build
 import { build } from 'esbuild';
 import { readFile } from 'node:fs/promises';
@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 const encodeMarkup = {
   name: 'encode-cr-markup',
   setup(b) {
-    b.onLoad({ filter: /cr-markup\.js$/ }, async args => {
+    b.onLoad({ filter: /(ba|cr)-markup\.js$/ }, async args => {
       const src = await readFile(args.path, 'utf8');
       const html = src.slice(src.indexOf('`') + 1, src.lastIndexOf('`')).replace(/\n\s*/g, ' ').trim();
       const b64 = Buffer.from(html, 'utf8').toString('base64');

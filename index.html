@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vici: billing and credentialing apps for mental health practices</title>
-<meta name="description" content="Try Vici Billing Assistant and Vici Credentialing in your browser, and see every price: billing plans from $89 a month, credentialing from $29.">
+<title>Vici: simple billing and credentialing tools for mental health practices</title>
+<meta name="description" content="Built by Vic Benson, 14 years in mental health billing, and Mark Harburg, an engineer turned counselor. Two affordable apps that make billing and credentialing simple.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Vici: billing and credentialing apps for mental health practices">
-<meta property="og:description" content="Two apps from the team that bills for more than 180 mental health providers. Try both, see every price.">
+<meta property="og:title" content="Vici: simple billing and credentialing tools for mental health practices">
+<meta property="og:description" content="Built by Vic Benson, 14 years in mental health billing, and Mark Harburg, an engineer turned counselor. Two affordable apps that make billing and credentialing simple.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -41,13 +41,12 @@
 }
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
-<link rel="stylesheet" href="site.css?v=14">
+<link rel="stylesheet" href="site.css?v=23">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/pinned-chapters/moment.js">
 <link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
 <style>
   /* the demo window is sized like the real app (client, Dec 16): nearly a full screen of its own, so the section grows */
@@ -80,25 +79,22 @@
 </style>
 </head>
 <body>
-<!-- type: software (two SaaS apps for mental health practices, sold by Vici)
-     deal: hero split, nav nav-centre (nav-cards dealt; no photographs, dealt again), close close-type, footer
-     footer-columns, rhythm surface-pairs, buttons arrow, mark: the client's own "V" tile, lit ground sage
-     palette: the client's own colours (navy #1e3a5f on slate #f8fafc); type: the client's own Figtree (Fraunces only
-     inside the Credentialing replicas, as that app sets it)
-     effect: grain-gradient (sage, held still) behind the hero window
-     moments: pinned-chapters (#how), letters-assemble (#about)
-     client decisions (Dec 16): every price shown as in the apps' code; a clickable demo in place of "book a
-     walkthrough"; one "Pause all animations" control in the footer instead of a pause button on each loop -->
-
+<!-- type: software (two SaaS apps for mental health practices, sold by Vici Practice LLC). Home page: mission first,
+     then the two apps, each with its own page (billing.html, credentialing.html).
+     deal (kept from the first build): hero split, nav nav-centre, close close-type, footer footer-columns, rhythm
+     surface-pairs, buttons arrow, mark: the client's own "V" tile, lit ground sage
+     palette: the client's own colours (navy #1e3a5f on slate #f8fafc); type: Figtree, the apps' own face
+     effect: grain-gradient (sage, held still) behind the hero visual; moment: letters-assemble (#story)
+     client decisions (Dec 16): approach "chaos to calm" + founders' letter; name both founders; founder photo slots,
+     which-app picker, launch-updates signup, testimonial slot (hidden until real quotes) -->
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">V</span>Vici</a>
+    <a class="nav__logo" href="index.html"><span class="mark mark--initial" aria-hidden="true">V</span>Vici</a>
     <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="#demo">Demo</a></div>
-      <div class="nav__item"><a class="nav__link" href="#tools">Billing</a></div>
-      <div class="nav__item"><a class="nav__link" href="#credentialing">Credentialing</a></div>
-      <div class="nav__item"><a class="nav__link" href="#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="billing.html">Billing Assistant</a></div>
+      <div class="nav__item"><a class="nav__link" href="credentialing.html">Credentialing</a></div>
+      <div class="nav__item"><a class="nav__link" href="index.html#story">Our story</a></div>
       <div class="nav__item">
         <a class="nav__link" href="#signin">Sign in <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="nav__menu">
@@ -113,7 +109,7 @@
       </div>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href="#demo">Try the demo</a>
+      <a class="btn btn--primary" href="#apps">See the apps</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -122,570 +118,172 @@
 </header>
 
 <main id="top">
-  <!-- HERO: split; the Credentialing network grid, as the app draws it, over the page's one effect -->
+  <!-- HERO: split; "chaos to calm": the usual billing and credentialing mess gathers into Vici's two apps, once, on load
+       (home.js). Under reduced motion it starts calm. Over the page's one effect, held still. -->
   <section class="hero hero--split" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
-        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>From the team that bills for 180+ mental health providers</p>
-        <h1 id="hero-h">Mental health billing and credentialing apps</h1>
-        <p class="hero__lead">Billing Assistant tracks each request and what it uses from your plan. Credentialing shows which provider takes which insurance. Plans from $89 a month.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="#demo">Try the demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#pricing">See every price</a></div>
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Built by Vic Benson and Mark Harburg</p>
+        <h1 id="hero-h">Simple billing and credentialing for mental health practices</h1>
+        <p class="hero__lead">Fourteen years of mental health billing and an engineer turned counselor, behind two affordable apps. We make the systems simple, so you can get back to helping people.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#apps">See the two apps<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#story">Why we built Vici</a></div>
       </div>
       <div class="hero__media span-6 start-7" data-fx="grain-gradient" data-fx-seed="12"
            data-fx-palette='{"bg":"#cdd6c6","surface":"#dce3d6","ink":"#262d24","accent":"#6c8e63"}'
            data-fx-params='{"speed":0,"grainMotion":0,"calm":0.2,"calmX":0.3,"calmY":0.8,"tint":0.6,"contrast":0.55}' style="--calm-k:0%">
-        <div class="stage stage--fade-br"><div class="at-corner" style="--ax:48px;--ay:56px;--w:760px">
-          <div class="ui rx rx-frame" role="img" aria-label="Vici Credentialing's network status grid: each provider's status with Aetna, Blue Cross NC, Cigna and Medicare, including supervisory billing">
-            <div class="cr" style="display:block">
-              <div class="cr-main" style="padding:20px 22px">
-                <p class="cr-serif cr-h1">Network status</p>
-                <div class="cr-chips" aria-hidden="true"><span class="cr-chip" aria-pressed="true">All</span><span class="cr-chip cr-st cr-st--in">In network</span><span class="cr-chip cr-st cr-st--sup">Supervisory billing</span><span class="cr-chip cr-st cr-st--pend">Pending</span></div>
-                <table class="cr-table rx-frame">
-                  <thead><tr><th>Provider</th><th>Aetna</th><th>Blue Cross NC</th><th>Cigna</th><th>Medicare</th></tr></thead>
-                  <tbody>
-                    <tr><td><span class="cr-prov">Tanya Brooks, PMHNP-BC</span></td><td><span class="cr-st cr-st--in">In network</span></td><td><span class="cr-st cr-st--pend">Pending</span></td><td class="cr-dim">—</td><td><span class="cr-st cr-st--in">In network</span></td></tr>
-                    <tr><td><span class="cr-prov">Sofia Garcia, LCSWA</span></td><td class="cr-dim">—</td><td><span class="cr-st cr-st--sup">Supervisory · Hale</span></td><td class="cr-dim">—</td><td><span class="cr-st cr-st--ne">Not eligible</span></td></tr>
-                    <tr><td><span class="cr-prov">Rebecca Hale, LCSW</span></td><td><span class="cr-st cr-st--in">In network</span></td><td><span class="cr-st cr-st--in">In network</span></td><td><span class="cr-st cr-st--in">In network</span></td><td><span class="cr-st cr-st--in">In network</span></td></tr>
-                    <tr><td><span class="cr-prov">Erin Moore, LMFT</span></td><td><span class="cr-st cr-st--in">In network</span></td><td><span class="cr-st cr-st--in">In network</span></td><td><span class="cr-st cr-st--out">Out of network</span></td><td><span class="cr-st cr-st--in">In network</span></td></tr>
-                    <tr><td><span class="cr-prov">Linh Nguyen, LCMHC</span></td><td><span class="cr-st cr-st--in">In network</span></td><td><span class="cr-st cr-st--in">In network</span></td><td><span class="cr-st cr-st--pend">Pending</span></td><td><span class="cr-st cr-st--ne">Not eligible</span></td></tr>
-                    <tr><td><span class="cr-prov">Arjun Patel, LCMHCA</span></td><td><span class="cr-st cr-st--sup">Supervisory · Osei</span></td><td><span class="cr-st cr-st--sup">Supervisory · Osei</span></td><td><span class="cr-st cr-st--ne">Not eligible</span></td><td class="cr-dim">—</td></tr>
-                    <tr><td><span class="cr-prov">Kwame Osei, LCMHC-S</span></td><td><span class="cr-st cr-st--in">In network</span></td><td><span class="cr-st cr-st--in">In network</span></td><td><span class="cr-st cr-st--in">In network</span></td><td><span class="cr-st cr-st--in">In network</span></td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
+        <div class="calm" data-calm role="img" aria-label="The usual mess of a practice's week, a denied claim, a CAQH re-attestation, 47 minutes on hold and a spreadsheet, gathering into Vici's two apps">
+          <div class="calm__win calm__win--ba" aria-hidden="true">
+            <div class="calm__bar"><span class="calm__tile">V</span><b>Billing Assistant</b><small>Riverbend Therapy Group</small></div>
+            <ul class="calm__rows">
+              <li data-row="denial"><span>Denial appeal sent<small>Claims team · #1046</small></span><em class="calm__st calm__st--work">In progress</em></li>
+              <li data-row="benefits"><span>Benefits check<small>New client · Monday</small></span><em class="calm__st calm__st--done">Done</em></li>
+              <li data-row="hold"><span>Payer called for you<small>Reference saved</small></span><em class="calm__st calm__st--done">Done</em></li>
+              <li data-row="code"><span>Client owes for 90837<small>Fee calculator</small></span><em class="calm__st calm__st--money">$45.60</em></li>
+            </ul>
           </div>
-        </div></div>
+          <div class="calm__win calm__win--cr" aria-hidden="true">
+            <div class="calm__bar"><b class="calm__serif">Credentialing</b><small>Cedar Grove Counseling</small></div>
+            <ul class="calm__rows">
+              <li data-row="caqh"><span>CAQH attestation<small>Rebecca Hale, LCSW</small></span><em class="calm__st calm__st--done">Done · Apr 15</em></li>
+              <li data-row="license"><span>License renewal<small>Sofia Garcia, LCSWA</small></span><em class="calm__st calm__st--soon">Due Jan 9</em></li>
+              <li data-row="sheet"><span>Providers imported<small>From your spreadsheet</small></span><em class="calm__st calm__st--done">8 of 8</em></li>
+              <li data-row="aetna"><span>Who takes Aetna?<small>Cary and Raleigh</small></span><em class="calm__st calm__st--work">6 in network</em></li>
+            </ul>
+          </div>
+          <span class="calm__bit calm__bit--slip" data-to="denial" style="--x:4%;--y:6%;--r:-7deg">Claim denied · CO-197</span>
+          <span class="calm__bit calm__bit--note" data-to="benefits" style="--x:60%;--y:2%;--r:5deg">Check benefits for new client!!</span>
+          <span class="calm__bit calm__bit--hold" data-to="hold" style="--x:30%;--y:30%;--r:-2deg"><i></i>On hold with payer · 47:12</span>
+          <span class="calm__bit calm__bit--paper" data-to="code" style="--x:2%;--y:52%;--r:4deg">90837 or 90834? What do they owe?</span>
+          <span class="calm__bit calm__bit--mail" data-to="caqh" style="--x:56%;--y:44%;--r:-5deg">CAQH: re-attestation overdue</span>
+          <span class="calm__bit calm__bit--note calm__bit--pink" data-to="license" style="--x:68%;--y:70%;--r:8deg">License expires Friday</span>
+          <span class="calm__bit calm__bit--xls" data-to="sheet" style="--x:6%;--y:80%;--r:-3deg"><i></i>providers_v12_FINAL.xlsx</span>
+          <span class="calm__bit calm__bit--paper" data-to="aetna" style="--x:36%;--y:88%;--r:2deg">Who takes Aetna again?</span>
+        </div>
       </div>
     </div></div>
   </section>
 
-  <!-- PINNED-CHAPTERS: how billing with Vici goes, each step as the app shows it -->
-  <section class="section" id="how" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="how-h">
-    <div class="wrap mo-pc__grid">
-      <div class="mo-pc__text">
-        <h2 id="how-h">How billing with Vici works</h2>
-        <ol class="mo-pc__steps">
-          <li class="mo-pc__step">
-            <h3>A plan with set monthly units</h3>
-            <p>Each plan includes benefit checks, claim problems and formal appeals, shared by everyone in your practice.</p>
-            <figure class="mo-pc__visual">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="Billing Assistant's plan screen: 6 benefit checks, 2 claim problems and 0 formal appeals left">
-                <div class="ba-main mini"><p class="rx-title">What you have left</p>
-                  <div class="ba-left"><div><b>6</b><span>benefit checks</span></div><div><b>2</b><span>claim problems</span></div><div><b>0</b><span>formal appeals</span></div></div>
-                  <p class="ba-note">Plan units reset each month. Pack units last 90 days.</p></div>
-              </div>
-            </figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Requests that say what they count as</h3>
-            <p>Pick the task and see what it uses from your plan before you send it. No surprise charges.</p>
-            <figure class="mo-pc__visual">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="Billing Assistant's new request screen: a benefits check that counts as 1 benefit check">
-                <div class="ba-main mini"><span class="ba-ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><p class="rx-title">Benefits check</p><p class="ba-note" style="margin-top:0">We verify a client's mental health benefits, network status and what they'll owe.</p><p class="ba-count" style="margin-top:6px">Counts as 1 benefit check</p></div>
-              </div>
-            </figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Every step on the request</h3>
-            <p>Who took it, what they did and when. Patient details stay in the portal, never in email.</p>
-            <figure class="mo-pc__visual">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A claim issue request with its steps: sent, taken by the claims team, payer called, waiting on the payer">
-                <div class="ba-main mini"><p class="rx-title">Claim issue <span class="ba-chip ba-chip--work">In progress</span></p>
-                  <ol class="ba-timeline"><li class="is-done"><span>Sent by the practice</span><time>9:12</time></li><li class="is-done"><span>Claims team took it</span><time>9:40</time></li><li class="is-done"><span>Payer called, reference saved</span><time>10:05</time></li><li><span>Waiting on the payer</span><time>Next</time></li></ol></div>
-              </div>
-            </figure>
-          </li>
-        </ol>
-      </div>
-      <div class="mo-pc__visuals frame"></div>
-    </div>
-  </section>
-
-  <!-- FEATURES (four up): Billing Assistant tools; the fee calculator and Ask Vici run on their own (demo.js) -->
-  <section class="section" id="tools" aria-labelledby="tools-h">
+  <!-- LETTERS-ASSEMBLE: why we built Vici, from both founders -->
+  <section class="section" id="story" data-moment="letters-assemble" aria-labelledby="story-h">
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="tools-h">Billing Assistant tools. <span class="muted">In every plan.</span></h2>
-        <p><a class="link" href="#pricing">See Billing Assistant pricing</a></p>
+      <div class="grid grid--top story">
+        <div class="span-7">
+          <h2 class="mo-la__type" id="story-h">Why we built Vici</h2>
+          <p class="mo-la__sub">Between us, we've seen how much of a therapist's week disappears into denials, re-attestations, payer hold music and spreadsheets. Vici brings that chaos into two simple, affordable tools. Our job is to make the systems as simple as possible, so you can get to the work of helping humans. <span class="story__sign">Vic and Mark</span></p>
+        </div>
+        <div class="span-5 start-8">
+          <div class="founders">
+        <article class="founder">
+          <!-- client slot: a photo of Victoria Benson, square, at least 600 x 600. Until then the initials show. -->
+          <div class="founder__photo" aria-hidden="true"><span>VB</span></div>
+          <div><h3>Victoria (Vic) Benson</h3><p class="founder__role">Co-founder · 14 years in mental health billing and insurance</p>
+            <p>Vic's team runs billing, benefits checks and credentialing for more than 180 mental health providers.</p></div>
+        </article>
+        <article class="founder">
+          <!-- client slot: a photo of Mark Harburg, square, at least 600 x 600. Until then the initials show. -->
+          <div class="founder__photo founder__photo--b" aria-hidden="true"><span>MH</span></div>
+          <div><h3>Mark Harburg</h3><p class="founder__role">Co-founder · technical engineer turned counselor</p>
+            <p>Knows both the software side and the session side, and builds tools that fit how therapists actually work.</p></div>
+        </article>
       </div>
-      <div class="grid">
-          <article class="card card--row card--open span-3">
-            <h3>Fee calculator for client costs</h3>
-            <p>What the client owes, from your fee schedule and the benefit check.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="The fee calculator working through a 90837 visit on Sample-Aetna: $118 allowed, $25 copay, $40 toward the deductible, 20% coinsurance; the client owes $75.60">
-                <div class="mini" data-live-calc>
-                  <div class="ba-sumline"><span>Sample-Aetna · 90837</span><b>$118.00</b></div>
-                  <div class="ba-sumline"><span>Copay</span><b data-lc="copay">$25.00</b></div>
-                  <div class="ba-sumline"><span>Toward deductible</span><b data-lc="ded">$40.00</b></div>
-                  <div class="ba-sumline"><span>Coinsurance 20%</span><b data-lc="coins">$10.60</b></div>
-                  <div class="ba-owes live-owes" data-lc-box><span>Client owes</span><b data-lc="owes">$75.60</b></div>
-                </div>
-              </div>
-            </div></div></div>
-          </article>
-          <article class="card card--row card--open span-3">
-            <h3>Ask Vici, with sources</h3>
-            <p>Answers only from Vici's approved library, with the article named. Coming next.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="Ask Vici answering 'Do pack units expire?': pack units last 90 days and plan units are used first, with its source, Plans and packs">
-                <div class="mini ba-ask" data-live-ask>
-                  <p class="ba-q">Do pack units expire?</p>
-                  <div class="ba-a"><span data-la>Yes. Pack units last 90 days, and plan units are used first.</span><span class="ba-src">Source: Plans and packs</span></div>
-                </div>
-              </div>
-            </div></div></div>
-          </article>
-          <article class="card card--row card--open span-3">
-            <h3>Insurance card photos read for you</h3>
-            <p>Add the front and back; Vici fills in the details for you to check.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A benefits check with insurance card photos added; the member ID and group number are filled in for checking">
-                <div class="mini"><p class="rx-title">Insurance card <span class="ba-chip ba-chip--done">Read</span></p>
-                  <div class="ba-grid2"><div class="ba-card ba-cardimg"><small>Front</small></div><div class="ba-card ba-cardimg"><small>Back</small></div></div>
-                  <div class="ba-sumline"><span>Payer</span><b>Aetna</b></div>
-                  <div class="ba-sumline"><span>Member ID</span><b>Check ✓</b></div></div>
-              </div>
-            </div></div></div>
-          </article>
-          <article class="card card--row card--open span-3">
-            <h3>Screen share inside the portal</h3>
-            <p>Approve, pick a screen, and Vic's team can only look. The red bar stops it any time.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A client's screen share in the portal: a red bar showing Vici is viewing your screen for 4 minutes, with a Stop sharing button">
-                <div class="mini"><div class="ba-redbar"><span><b>Vici is viewing your screen</b><small>View only · 4:12</small></span><span class="ba-stop">Stop sharing</span></div>
-                  <div class="ba-sumline"><span>Request</span><b>Claim issue #1046</b></div>
-                  <div class="ba-sumline"><span>Voice</span><b>Optional</b></div>
-                  <div class="ba-sumline"><span>Needs</span><b>Signed BAA</b></div></div>
-              </div>
-            </div></div></div>
-          </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- BILLING DEMO: clickable, made-up data, open to everyone (demo.js runs it; nothing is sent anywhere) -->
-  <section class="section demo-sec" id="demo" aria-labelledby="demo-h">
-    <div class="wrap">
-      <div class="grid">
-        <h2 id="demo-h" class="span-5">Try Billing Assistant. <span class="muted">Click anything.</span></h2>
-        <p class="t-lead span-6 start-7">The same screens your team gets, with a made-up practice. Send a request, run the fee calculator or ask Vici a question. Nothing you type leaves this page.</p>
-      </div>
-      <div class="ui demo rx rx-frame" id="try">
-        <div class="demo-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span data-demo-url>billing.vicipractice.com</span><button type="button" class="demo-tour" data-tour-toggle aria-pressed="false">Take the tour</button><button type="button" class="demo-tour demo-reset" data-reset title="Start over with the made-up practice">Reset demo</button><button type="button" class="demo-tour demo-full" data-full aria-pressed="false" title="Fill the screen with the demo (Esc to exit)"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span>Full screen</span></button><em>Demo</em></div>
-        <div class="demo-body">
-          <!-- Billing Assistant -->
-          <div class="ba" id="app-ba">
-            <nav class="ba-side" aria-label="Billing Assistant menu">
-              <div class="ba-brand"><span class="ba-tile" aria-hidden="true">V</span><span><b>Vici</b><small>Billing Assistant</small></span></div>
-              <p class="ba-prac">Riverbend Therapy Group</p>
-              <button type="button" class="ba-search" data-palette data-guide="search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Search or jump<kbd>⌘K</kbd></button>
-              <button class="ba-nav" data-go="home" data-guide="nav-home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-              <button class="ba-nav" data-go="new" data-guide="nav-new"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>New request</button>
-              <button class="ba-nav" data-go="requests" data-guide="nav-requests"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>My requests</button>
-              <button class="ba-nav" data-go="plans" data-guide="nav-plans"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Plans and packs</button>
-              <span class="ba-label">Tools</span>
-              <button class="ba-nav" data-go="fees" data-guide="nav-fees"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg>Fee calculator</button>
-              <button class="ba-nav" data-go="ask" data-guide="nav-ask"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask Vici<em>Next</em></button>
-            </nav>
-            <div class="ba-main" style="position:relative">
-              <section data-screen="home" aria-label="Home">
-                <p class="ba-h1">Hi Riley, how can we help?</p>
-                <p class="ba-sub">Send us a request and follow every step here.</p>
-                <div class="ba-cards">
-                  <button class="ba-card ba-card--go" data-go="new" data-guide="new-request-tile"><span class="ba-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><b>Start a new request</b><small>Benefits checks, claim problems, questions and more</small></button>
-                  <button class="ba-card" data-go="requests"><span class="ba-ico"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><b>My requests</b><small><span data-open-count>2</span> open</small></button>
-                  <button class="ba-card" data-go="plans"><span class="ba-ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span><b><span data-left="bc">6</span> benefit checks, <span data-left="cp">2</span> claim problems</b><small>Left on your Standard plan this month</small></button>
-                </div>
-                <div class="ba-box"><p class="rx-title">Open requests</p><ul class="ba-rows" data-list="open"></ul></div>
-              </section>
-              <section data-screen="new" aria-label="New request" hidden>
-                <div class="ba-crumbs"><b>1. Choose</b><span>›</span><span>2. Fill in details</span><span>›</span><span>3. Send</span></div>
-                <p class="ba-h1">What do you need help with?</p>
-                <p class="ba-sub">Pick one below, or type a word to search. We always tell you how a request counts before we start.</p>
-                <div data-guide="request-types"><label class="ba-find"><span class="sr-only">Search request types</span><input data-type-filter placeholder="Try “denial”, “benefits” or “question”" autocomplete="off"></label>
-                <div class="ba-grid2">
-                  <button class="ba-card" data-pick="benefits_check" data-kw="benefits eligibility coverage deductible copay insurance card verify" data-unit="bc"><span class="ba-ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Benefits check</b><small>We verify a client's mental health benefits, network status and what they'll owe.</small><span class="ba-count">Counts as 1 benefit check</span></button>
-                  <button class="ba-card" data-pick="policy_question" data-kw="question billing coding policy payer cpt modifier" data-unit="cp"><span class="ba-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></span><b>Billing or policy question</b><small>Ask our team a billing, coding or payer policy question.</small><span class="ba-count">Counts as 1 claim problem</span></button>
-                  <button class="ba-card" data-pick="consult" data-kw="consulting call screen share meeting time training" data-unit="cp"><span class="ba-ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><b>Book consulting time</b><small>A call or screen share with our team, right in the portal.</small><span class="ba-count">Counts as 1 claim problem</span></button>
-                  <button class="ba-card" data-pick="claim_issue" data-kw="claim denial denied appeal eob review rejected" data-unit="cp"><span class="ba-ico"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 12v4M12 18h.01"/></svg></span><b>Claim issue: review, denial or appeal</b><small>Upload claim images or EOB denials to speed up research.</small><span class="ba-count">Counts as 1 claim problem or 1 formal appeal</span></button>
-                </div>
-              </div>
-              </section>
-              <section data-screen="details" aria-label="Fill in details" hidden>
-                <div class="ba-form">
-                  <div class="ba-formcol">
-                    <button type="button" class="ba-back" data-go="new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Choose something else</button>
-                    <div class="ba-crumbs"><span>1. Choose</span><span>›</span><b>2. Fill in details</b><span>›</span><span>3. Send</span></div>
-                    <p class="ba-h1" data-pick-title>Benefits check</p>
-                    <p class="ba-sub" data-pick-desc></p>
-                    <div class="ba-alert ba-alert--err" data-errs role="alert" hidden></div>
-                    <div class="ba-fsets" data-guide="details-form">
-                    <fieldset class="ba-fs" data-for="benefits_check claim_issue consult"><legend>About this request</legend>
-                      <div class="ba-fg">
-                        <label class="ba-field" data-for="benefits_check"><span>What do you need? <i>(required)</i></span><select data-f="check_type" data-req><option value="">Choose one…</option><option>Benefits only</option><option>Benefits plus authorization or CPT code check</option></select></label>
-                        <label class="ba-field" data-for="benefits_check" data-show="check_type:Benefits plus authorization or CPT code check"><span>Type of service <i>(required)</i></span><select data-f="service_type" data-req><option value="">Choose one…</option><option>Therapy and evaluation</option><option>Psychological testing</option><option>Medication management and add-ons</option></select></label>
-                        <label class="ba-field" data-for="claim_issue"><span>Type of issue <i>(required)</i></span><select data-f="issue_type" data-req><option value="">Choose one…</option><option>Claim review</option><option>Denial</option><option>Appeal</option></select></label>
-                        <label class="ba-field" data-for="consult"><span>How long? <i>(required)</i></span><select data-f="length" data-req><option value="">Choose one…</option><option>15 minutes</option><option>30 minutes</option><option>60 minutes</option></select></label>
-                        <div class="ba-field ba-wide" data-for="benefits_check claim_issue"><span><b data-prov-label>Provider the client will see</b> <i>(required)</i> <em class="ba-hint">Pick from your providers or type a new name.</em></span>
-                          <div class="ba-chipin sg"><ul class="ba-chiplist" data-chiplist></ul><input data-f="provider" data-provider data-req-chips aria-label="Provider" placeholder="Start typing a name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"></div></div>
-                        <label class="ba-field" data-for="claim_issue"><span>Does this provider bill under a supervisor? <i>(required)</i></span><select data-f="supervisory" data-req><option value="">Choose one…</option><option>No</option><option>Yes</option></select></label>
-                        <label class="ba-field" data-for="claim_issue" data-show="supervisory:Yes"><span>Supervisor's name <i>(required)</i></span><input data-f="supervisor" data-req placeholder="e.g. Dr. Ana Rivera, PsyD" autocomplete="off"></label>
-                        <label class="ba-field ba-wide" data-for="consult"><span>What would you like to cover? <i>(required)</i></span><textarea data-f="topic" data-req placeholder="e.g. Walk us through setting up ERA for Aetna"></textarea></label>
-                        <p class="ba-note ba-wide" data-for="consult">We meet by call or screen share right here in the portal. You pick the screen; we can only look.</p>
-                      </div>
-                    </fieldset>
-                    <fieldset class="ba-fs" data-for="benefits_check" data-guide="insurance-cards"><legend>Insurance card uploads <i>(required)</i> <span class="ba-phi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Protected</span></legend>
-                      <p class="ba-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Photos of the front and back of the client's insurance card. We read the card and fill in the details below for you to check.</p>
-                      <div class="ba-cards2">
-                        <button type="button" class="ba-slot" data-slot="front"><span class="ba-slotph">Front of card</span><b>Add front photo</b></button>
-                        <button type="button" class="ba-slot" data-slot="back"><span class="ba-slotph">Back of card</span><b>Add back photo</b></button>
-                      </div>
-                      <div class="ba-fg" style="margin-top:12px">
-                        <label class="ba-field"><span>Primary insurance company <em class="ba-from" data-from hidden>from card</em></span><input data-f="ins" data-ins placeholder="Start typing, e.g. Blue Cross" autocomplete="off"></label>
-                        <label class="ba-field"><span>Primary member ID <em class="ba-from" data-from hidden>from card</em></span><input data-f="member" autocomplete="off"></label>
-                      </div>
-                      <p class="ba-note">In this demo the photo is a sample card, so no real card is needed.</p>
-                    </fieldset>
-                    <fieldset class="ba-fs" data-for="benefits_check policy_question claim_issue"><legend>About the client <span class="ba-phi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Protected</span></legend>
-                      <p class="ba-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>These answers are encrypted. Only the Vici team working on your request can see them, and every view is recorded.</p>
-                      <div class="ba-fg">
-                        <label class="ba-field" data-for="benefits_check claim_issue"><span>Client first name <i>(required)</i></span><input data-f="first" data-req value="Sample" autocomplete="off"></label>
-                        <label class="ba-field" data-for="benefits_check claim_issue"><span>Client last name <i>(required)</i></span><input data-f="last" data-req value="Client" autocomplete="off"></label>
-                        <label class="ba-field" data-for="benefits_check"><span>Client date of birth <i>(required)</i></span><input type="date" data-f="dob" data-req value="1990-01-01" max="2026-12-16"></label>
-                        <label class="ba-field" data-for="claim_issue"><span>Date of service <i>(required)</i></span><input type="date" data-f="dos" data-req max="2026-12-16"></label>
-                        <label class="ba-field ba-wide" data-for="claim_issue"><span>What's happening? <i>(required)</i></span><textarea data-f="details" data-req placeholder="e.g. Denied as out of network, but the provider is in network"></textarea></label>
-                        <label class="ba-field ba-wide" data-for="policy_question"><span>Your question <i>(required)</i></span><textarea data-f="question" data-req placeholder="e.g. Does Aetna pay for 90837 on telehealth?"></textarea></label>
-                      </div>
-                      <p class="ba-note">Demo: the names are made up. Nothing you type leaves this page.</p>
-                    </fieldset>
-                    <fieldset class="ba-fs"><legend>Best contact for this request</legend>
-                      <p class="ba-note" style="margin:0 0 10px">Who should our team reach out to with questions? We filled in what you used last time.</p>
-                      <div class="ba-fg ba-fg3">
-                        <label class="ba-field"><span>Name <i>(required)</i></span><input data-f="cname" data-req value="Riley Chen" autocomplete="off"></label>
-                        <label class="ba-field"><span>Email <i>(required)</i></span><input data-f="cemail" data-req value="riley@riverbend.example" autocomplete="off"></label>
-                        <label class="ba-field"><span>Phone <i>(required)</i></span><input data-f="cphone" data-req data-phone autocomplete="off"></label>
-                      </div>
-                    </fieldset>
-                    <fieldset class="ba-fs"><legend>Anything else? <i>(optional)</i></legend>
-                      <label class="ba-field"><span>Notes for our team <em class="ba-hint">Please don't include patient names, birth dates or ID numbers here.</em></span><textarea data-f="note"></textarea></label>
-                      <div class="ba-files"><button type="button" class="ba-btn ba-btn--quiet" data-addfile>Attach a sample file</button><span class="ba-hint">PDFs, photos, Word or Excel, up to 20 MB each. Files are encrypted.</span></div>
-                      <ul class="ba-filelist" data-filelist></ul>
-                    </fieldset>
-                    </div>
-                    <button type="button" class="ba-btn ba-btn--block" data-send data-guide="send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Send request</button>
-                  </div>
-                  <aside class="ba-aside" data-guide="counts-as">
-                    <p class="ba-kpil">This request counts as</p>
-                    <p class="ba-kpi" data-est>1 benefit check</p>
-                    <p class="ba-note" data-bal></p>
-                  </aside>
-                </div>
-              </section>
-              <section data-screen="req" aria-label="Request" hidden>
-                <div class="ba-form">
-                  <div class="ba-formcol" data-guide="req-main">
-                    <div class="ba-alert ba-alert--ok" data-sent hidden role="status"><p>Request sent. We'll update you here and by email.</p><p class="ba-row"><button type="button" class="ba-btn ba-btn--quiet ba-btn--sm" data-again>Send another like this</button><button type="button" class="ba-btn ba-btn--quiet ba-btn--sm" data-go="home">Back to home</button></p><p class="ba-note" style="margin:0">Forgot something? Add a message in the conversation.</p></div>
-                    <button type="button" class="ba-back" data-go="requests"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Requests</button>
-                    <p class="ba-h1" data-r-title></p>
-                    <p class="ba-sub" data-r-meta></p>
-                    <div class="ba-box" style="margin-top:0"><p class="rx-title">Where it stands</p><ol class="ba-timeline" data-r-steps></ol></div>
-                    <div class="ba-box"><p class="rx-title">Request details</p><p class="ba-note" style="margin:0 0 10px">Your answers are encrypted. Viewing them is logged.</p><div data-r-fields><button type="button" class="ba-btn ba-btn--quiet ba-btn--sm" data-showdetails>Show details</button></div><p class="ba-note" data-r-count></p></div>
-                  </div>
-                  <aside class="ba-aside ba-chatpanel" data-guide="req-chat">
-                    <p class="rx-title">Conversation</p>
-                    <div class="ba-thread" data-thread></div>
-                    <form class="ba-composer" data-composer><label class="sr-only" for="ba-msg">Message</label><textarea id="ba-msg" placeholder="Write a message to the Vici team"></textarea><button class="ba-btn" type="submit">Send</button><p class="ba-note" style="margin:0">You'll also get an email when we reply.</p></form>
-                  </aside>
-                </div>
-              </section>
-              <section data-screen="requests" aria-label="My requests" hidden>
-                <p class="ba-h1">My requests</p>
-                <p class="ba-sub">Click one to see every step and the conversation.</p>
-                <div class="ba-box" style="margin-top:0" data-guide="client-requests"><ul class="ba-rows" data-list="all"></ul></div>
-              </section>
-              <section data-screen="plans" aria-label="Plans and packs" hidden>
-                <p class="ba-h1">Plans and packs</p>
-                <div class="ba-box" style="margin-top:8px" data-guide="credits-balance"><p class="rx-title">What you have left</p>
-                  <div class="ba-left"><div><b data-left="bc">6</b><span>benefit checks</span></div><div><b data-left="cp">2</b><span>claim problems</span></div><div><b data-left="fa">0</b><span>formal appeals</span></div></div>
-                  <p class="ba-note">Standard with benefit checks, $149 a month. Plan units reset each month. Pack units last 90 days. Plan units are used first.</p>
-                </div>
-                <div class="ba-box"><p class="rx-title">Boost Pack, $249</p><p class="ba-sub" style="margin:0 0 10px">4 benefit checks, 3 claim problems, 1 formal appeal. Lasts 90 days.</p><button class="ba-btn" data-pack>Add a Boost Pack</button></div>
-              </section>
-              <section data-screen="fees" aria-label="Fee calculator" hidden>
-                <p class="ba-h1">Fee calculator</p>
-                <p class="ba-sub">Pick the payer and code, enter what the benefit check found, and see what the client will likely owe. Sample rates.</p>
-                <div data-guide="fee-calc"><div class="ba-grid2" data-calc>
-                  <label class="ba-field"><span>Payer</span><select name="payer"><option value="aetna">Sample-Aetna</option><option value="bcbs">Sample-BCBS</option></select></label>
-                  <label class="ba-field"><span>Code</span><select name="cpt"><option value="90837">90837, 60 min therapy</option><option value="90834">90834, 45 min therapy</option><option value="90791">90791, intake</option></select></label>
-                  <label class="ba-field"><span>Benefit type</span><select name="type"><option value="copay">Copay only</option><option value="ded">Deductible + coinsurance</option><option value="mix" selected>Copay + deductible/coinsurance</option></select></label>
-                  <label class="ba-field"><span>Copay</span><input name="copay" inputmode="decimal" value="25"></label>
-                  <label class="ba-field"><span>Deductible remaining</span><input name="ded" inputmode="decimal" value="40"></label>
-                  <label class="ba-field"><span>Coinsurance (%)</span><input name="coins" inputmode="decimal" value="20"></label>
-                </div>
-                <div class="ba-owes" data-owes-box><span>Client owes for this visit<br><small class="ba-age" data-owes-how>$118.00 allowed</small></span><b data-owes>$0.00</b></div></div>
-              </section>
-              <section data-screen="ask" aria-label="Ask Vici" class="ba-askscreen" hidden>
-                <p class="ba-h1">Ask Vici <span class="ba-preview">Coming next</span></p>
-                <p class="ba-sub">Answers come only from Vici's approved library, with the source. Ask about the rule, never a patient.</p>
-                <div class="ba-sugg" data-sugg>
-                  <button data-ask="How does a benefits check count?">How does a benefits check count?</button>
-                  <button data-ask="Do pack units expire?">Do pack units expire?</button>
-                  <button data-ask="Can you check Jane D.'s claim?">Can you check Jane D.'s claim?</button>
-                </div>
-                <div class="ba-ask ba-chatlog" data-chat aria-live="polite"></div>
-                <form class="ba-chatbar" data-chatform data-guide="chat-bar">
-                  <label class="sr-only" for="ask-in">Ask Vici a question</label>
-                  <input id="ask-in" data-chatin placeholder="Continue the conversation, or ask any question here" autocomplete="off">
-                  <button class="ba-btn" type="submit">Send</button>
-                </form>
-              </section>
-              <div class="ba-toast" data-toast hidden role="status"></div>
-            </div>
-          </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- LETTERS-ASSEMBLE: the mission statement. Placeholder wording for Mark and Vic to edit. -->
-  <section class="section" id="about" data-moment="letters-assemble" aria-labelledby="about-h">
-    <div class="wrap">
-      <h2 class="mo-la__type" id="about-h">Built by Vic</h2>
-      <p class="mo-la__sub">Victoria Benson's team runs full-service billing, benefits checks and credentialing for more than 180 mental health providers. Vici turns that work into two apps, so practices get more for every dollar they spend on billing and can see exactly what that dollar paid for.</p>
-      <ul class="rows about-rows">
-        <li><span class="rows__name">Providers served today</span><span class="rows__value">180+</span></li>
-        <li><span class="rows__name">Work done by Vic's team</span><span class="rows__value">Billing, benefits, claims, credentialing</span></li>
-        <li><span class="rows__name">Apps</span><span class="rows__value">Billing Assistant, Credentialing</span></li>
+      <ul class="beliefs">
+        <li><b>Affordable on purpose</b><span>Plans from $29 a month, and every price is on the page.</span></li>
+        <li><b>Try it before you talk to anyone</b><span>Both apps run in your browser with a made-up practice.</span></li>
+        <li><b>Real people behind it</b><span>Vic's team does the billing work and answers your questions.</span></li>
       </ul>
     </div>
   </section>
 
-  <!-- FEATURES (four up): Vici Credentialing -->
-  <section class="section" id="credentialing" aria-labelledby="cred-h">
+  <!-- THE TWO APPS: side by side, each card opens its own page -->
+  <section class="section ground-surface" id="apps" aria-labelledby="apps-h">
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="cred-h">Vici Credentialing. <span class="muted">Every provider, payer and renewal in one place.</span></h2>
-        <p><a class="link" href="#pricing-cred">See Credentialing pricing</a></p>
-      </div>
-      <div class="grid">
-          <article class="card card--row card--open span-3">
-            <h3>Renewals marked done in one click</h3>
-            <p>CAQH every 120 days, payer directories every 90, licenses, DEA and malpractice. Done sets the next date.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's due list: a payer directory attestation 10 days overdue, a license renewal 5 days overdue and a CAQH attestation in 5 days, each with a Done button">
-                <div class="mini"><ul class="cr-due">
-                  <li><span>Dec 6<small><span class="cr-st cr-st--over">10 days overdue</span></small></span><span>Payer directory · UnitedHealthcare<small>Kwame Osei, LCMHC-S · every 90 days</small></span><button class="cr-btn cr-btn--quiet" tabindex="-1">Done</button></li>
-                  <li><span>Dec 11<small><span class="cr-st cr-st--over">5 days overdue</span></small></span><span>License renewal<small>Sofia Garcia, LCSWA</small></span><button class="cr-btn cr-btn--quiet" tabindex="-1">Done</button></li>
-                  <li><span>Dec 21<small><span class="cr-st cr-st--pend">in 5 days</span></small></span><span>CAQH attestation<small>Arjun Patel, LCMHCA · every 120 days</small></span><button class="cr-btn cr-btn--quiet" tabindex="-1">Done</button></li>
-                </ul></div>
-              </div>
-            </div></div></div>
-          </article>
-          <article class="card card--row card--open span-3">
-            <h3>Credentialing projects with follow-ups</h3>
-            <p>Each application per provider and payer: submitted date, last contact, fee and the next follow-up.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="A credentialing project for Linh Nguyen with Cigna: pending, submitted Oct 2, last contact Dec 9, follow-up due Dec 19">
-                <div class="mini"><p class="rx-title cr-serif" style="font-size:18px">Linh Nguyen, LCMHC · Cigna</p>
-                  <ul class="cr-results"><li><span>Status</span><span class="cr-st cr-st--pend">Pending</span></li><li><span>Submitted</span><span>Oct 2, 2026</span></li><li><span>Last contact</span><span>Dec 9, called the payer</span></li><li><span>Next follow-up</span><span class="cr-st cr-st--over">Dec 19</span></li></ul></div>
-              </div>
-            </div></div></div>
-          </article>
-          <article class="card card--row card--open span-3">
-            <h3>Spreadsheet import with your headers</h3>
-            <p>Bring providers from Excel or CSV. Keep your column names or match them to Vici's fields.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's import screen matching spreadsheet columns to Vici fields: Clinician to Provider name, Lic # to License number, Lic Exp to License expiry, NPI to NPI">
-              <div class="mini"><p class="rx-title">Match your columns</p>
-                <div class="map-row"><code>Clinician</code><span>→</span><span>Provider name</span></div>
-                <div class="map-row"><code>Lic #</code><span>→</span><span>License number</span></div>
-                <div class="map-row"><code>Lic Exp</code><span>→</span><span>License expiry</span></div>
-                <div class="map-row"><code>NPI</code><span>→</span><span>NPI</span></div>
-                <div class="map-row"><code>CAQH ID</code><span>→</span><span>CAQH ID</span></div></div>
+      <div class="section-head"><h2 id="apps-h">Two apps. <span class="muted">One team behind them.</span></h2></div>
+      <div class="apps">
+        <a class="app-card" href="billing.html">
+          <div class="app-card__shot" aria-hidden="true">
+            <div class="rx rx-frame app-mini app-mini--ba">
+              <div class="app-mini__bar"><span class="calm__tile">V</span><b>My requests</b></div>
+              <ul class="app-mini__rows">
+                <li><span>Claim issue: denial<small>#1046 · Claims team</small></span><em class="app-mini__cycle"><i class="calm__st calm__st--new">New</i><i class="calm__st calm__st--work">In progress</i><i class="calm__st calm__st--done">Done</i></em></li>
+                <li><span>Benefits check<small>#1045 · Benefits team</small></span><em class="calm__st calm__st--done">Done</em></li>
+                <li><span>Billing question<small>#1041 · Support team</small></span><em class="calm__st calm__st--done">Done</em></li>
+              </ul>
+              <div class="app-mini__left"><span><b>6</b> benefit checks</span><span><b>2</b> claim problems</span><span class="muted">left this month</span></div>
             </div>
-            </div></div></div>
-          </article>
-          <article class="card card--row card--open span-3">
-            <h3>Prompts when eligibility changes</h3>
-            <p>When an associate gets a full license, Vici reminds you to credential them directly and end supervisory billing.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
-              <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="An eligibility prompt: Sofia Garcia is now an LCSW, with steps to start credentialing with Cigna and Aetna and end supervisory billing under Hale">
-              <div class="mini"><p class="rx-title cr-serif" style="font-size:18px">Sofia Garcia is now an LCSW</p>
-                <ul class="cr-results"><li><span>Start credentialing with Cigna</span><span class="cr-st cr-st--pend">Project added</span></li><li><span>Start credentialing with Aetna</span><span class="cr-st cr-st--pend">Project added</span></li><li><span>End supervisory billing under Hale</span><span class="cr-st cr-st--sup">When contracts start</span></li></ul></div>
+          </div>
+          <p class="app-card__label">Vici Billing Assistant</p>
+          <h3>Hand off the billing work, and see every step</h3>
+          <p>Send benefits checks, claim problems and appeals to Vic's team. See where each one stands and what your plan has left.</p>
+          <ul class="app-card__list"><li>Benefits checks and claim help</li><li>Fee calculator: what a client will owe</li><li>Screen share built into the portal</li></ul>
+          <p class="app-card__foot"><span>Plans from <b>$89</b> a month</span><span class="app-card__go">Learn more<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></p>
+        </a>
+        <a class="app-card app-card--cr" href="credentialing.html">
+          <div class="app-card__shot" aria-hidden="true">
+            <div class="rx rx-frame app-mini app-mini--cr cr" style="display:block">
+              <div class="app-mini__bar"><b class="calm__serif">Network status</b></div>
+              <table class="app-mini__grid">
+                <thead><tr><th>Provider</th><th>Aetna</th><th>Blue Cross</th><th>Cigna</th></tr></thead>
+                <tbody>
+                  <tr><td>Rebecca Hale</td><td><i class="cr-st cr-st--in">In</i></td><td><i class="cr-st cr-st--in">In</i></td><td><i class="cr-st cr-st--in">In</i></td></tr>
+                  <tr><td>Sofia Garcia</td><td><i class="cr-dim">—</i></td><td><i class="cr-st cr-st--sup">Supervised</i></td><td><i class="cr-dim">—</i></td></tr>
+                  <tr><td>Tanya Brooks</td><td><i class="cr-st cr-st--in">In</i></td><td><i class="cr-st cr-st--pend">Pending</i></td><td><i class="cr-dim">—</i></td></tr>
+                </tbody>
+              </table>
             </div>
-            </div></div></div>
-          </article>
+          </div>
+          <p class="app-card__label">Vici Credentialing</p>
+          <h3>Know who takes which insurance, and never miss a renewal</h3>
+          <p>Every provider, payer, application and renewal in one place, for one practice or a credentialing company running many.</p>
+          <ul class="app-card__list"><li>Who-takes-it lookup for the front desk</li><li>Applications with follow-up dates</li><li>Renewal reminders and supervisory billing</li></ul>
+          <p class="app-card__foot"><span>From <b>$29</b> a month</span><span class="app-card__go">Learn more<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></p>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- ONLY IN VICI: what the competitors' public material does not show (vici-credentialing notes, Nov 6 and Dec 15) -->
-  <section class="section ground-surface" id="only" aria-labelledby="only-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="only-h">What you get only with Vici</h2></div>
-      <div class="grid grid--top">
-        <ul class="rows span-6">
-          <li><span class="rows__name">A lookup for the front desk</span><p>"Client has Blue Cross HMO in Cary: who can see them?" answered by payer, plan and location.</p></li>
-          <li><span class="rows__name">Supervisory billing tracked</span><p>Which associates bill which payer, under which supervisor, shown in every lookup.</p></li>
-          <li><span class="rows__name">Status down to the plan</span><p>A payer split into PPO, HMO and products, as fine as your practice needs.</p></li>
-          <li><span class="rows__name">One login for credentialing companies</span><p>Every client practice in one workspace, with an attestation log you can bill from.</p></li>
-          <li><span class="rows__name">No Social Security numbers stored</span><p>Credentialing keeps no SSNs at all.</p></li>
-        </ul>
-        <div class="shot span-6 start-7">
-          <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's lookup for Blue Cross NC at Cary: Rebecca Hale, Kwame Osei and Erin Moore in network, Sofia Garcia billing under Hale, Tanya Brooks pending">
-            <div class="cr-main" style="padding:20px">
-              <p class="cr-serif cr-h1" style="font-size:22px">Who can see this client?</p>
-              <div class="cr-card" style="padding:12px 14px;margin-bottom:12px"><span style="font-weight:500">Blue Cross NC</span> · <span class="cr-hello">Cary</span></div>
-              <div class="cr-card"><ul class="cr-results">
-                <li><span class="cr-prov">Rebecca Hale, LCSW</span><span class="cr-st cr-st--in">In network</span></li>
-                <li><span class="cr-prov">Kwame Osei, LCMHC-S</span><span class="cr-st cr-st--in">In network</span></li>
-                <li><span class="cr-prov">Erin Moore, LMFT</span><span class="cr-st cr-st--in">In network</span></li>
-                <li><span class="cr-prov">Sofia Garcia, LCSWA</span><span class="cr-st cr-st--sup">Supervisory · Hale</span><small>Bills under Rebecca Hale's NPI</small></li>
-                <li><span class="cr-prov">Tanya Brooks, PMHNP-BC</span><span class="cr-st cr-st--pend">Pending</span><small>Not bookable yet</small></li>
-              </ul></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CREDENTIALING DEMO: opens after the visitor accepts the demo terms (demo.js, the agreement) -->
-  <section class="section demo-sec" id="demo-cred" aria-labelledby="demo-cred-h">
-    <div class="wrap">
-      <div class="grid">
-        <h2 id="demo-cred-h" class="span-5">Try Credentialing. <span class="muted">Click anything.</span></h2>
-        <p class="t-lead span-6 start-7">See it as a credentialing company running two practices, or as the practice's own team. Find who takes a client's insurance, track applications and mark renewals done. You'll accept the demo terms first.</p>
-      </div>
-      <div class="ui demo rx rx-frame" id="try-cred">
-        <div class="demo-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span data-demo-url>app.vicipractice.com</span><button type="button" class="demo-tour" data-tour-toggle aria-pressed="false">Take the tour</button><button type="button" class="demo-tour demo-reset" data-reset title="Start over with the made-up practice">Reset demo</button><button type="button" class="demo-tour demo-full" data-full aria-pressed="false" title="Fill the screen with the demo (Esc to exit)"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span>Full screen</span></button><em>Demo</em></div>
-        <div class="demo-body">
-          <!-- Credentialing: its screens come from cr-markup.js once the visitor accepts the demo terms -->
-          <div class="cr" id="app-cr"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICING: both apps, every price as the code holds it (vici-platform catalog_seed.py, vici-credentialing tiers.py) -->
-  <section class="section g2" id="pricing" aria-labelledby="pricing-h">
-    <div class="wrap">
-      <div class="group">
-        <div class="price-top">
-          <h2 id="pricing-h">Pricing</h2>
-          <nav class="price-switch" aria-label="Jump to an app's prices"><a href="#pricing-billing" aria-current="true">Billing Assistant</a><a href="#pricing-cred">Credentialing</a></nav>
-        </div>
-        <div class="grid grid--top price-head">
-          <div class="section-head span-6">
-            <h3 class="price-h" id="pricing-billing">Billing Assistant <span class="muted">No limit on providers</span></h3>
-            <p>A year upfront gets one month free and no setup fee.</p>
-          </div>
-          <div class="span-6 start-7">
-            <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="Billing Assistant's Plans and packs screen: 6 benefit checks, 2 claim problems and 0 formal appeals left this month">
-              <div class="ba-main mini"><p class="rx-title">What you have left</p>
-                <div class="ba-left"><div><b>6</b><span>benefit checks</span></div><div><b>2</b><span>claim problems</span></div><div><b>0</b><span>formal appeals</span></div></div></div>
-            </div>
-          </div>
-        </div>
-        <div class="grid">
-          <article class="card card--plan span-3">
-            <h3>Basic</h3>
-            <p class="price"><span class="t-stat">$89</span><span class="per">/ month</span></p>
-            <p class="plan-meta">No setup fee · cancel any time · $979 a year</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Billing%20Basic%20plan">Choose this plan</a>
-            <div class="plan-lines"><p><b>AI tools only</b>Ask Vici, Appeal Studio, the Escalation Ladder, the Payer Call Coach and the profit tools, as each launches</p></div>
-          </article>
-          <article class="card card--plan span-3 is-featured">
-            <h3>Standard</h3>
-            <p class="price"><span class="t-stat">$149</span><span class="per">/ month</span></p>
-            <p class="plan-meta">$99 setup · cancel any time · $1,639 a year</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Billing%20Standard%20plan">Choose this plan</a>
-            <div class="plan-lines"><p><b>With benefit checks</b>6 benefit checks, 2 claim problems a month</p><p><b>Claim help only</b>4 claim problems a month</p></div>
-          </article>
-          <article class="card card--plan span-3">
-            <h3>Plus</h3>
-            <p class="price"><span class="t-stat">$349</span><span class="per">/ month</span></p>
-            <p class="plan-meta">$99 setup · 6-month minimum · $3,839 a year</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Billing%20Plus%20plan">Choose this plan</a>
-            <div class="plan-lines"><p><b>With benefit checks</b>9 benefit checks, 4 claim problems, 1 formal appeal</p><p><b>Claim help only</b>7 claim problems, 1 formal appeal</p></div>
-          </article>
-          <article class="card card--plan span-3">
-            <h3>Group</h3>
-            <p class="price"><span class="t-stat">$749</span><span class="per">/ month</span></p>
-            <p class="plan-meta">$99 setup · 6-month minimum · $8,239 a year</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Billing%20Group%20plan">Choose this plan</a>
-            <div class="plan-lines"><p><b>With benefit checks</b>22 benefit checks, 10 claim problems, 2 formal appeals</p><p><b>Claim help only</b>17 claim problems, 2 formal appeals</p></div>
-          </article>
-        </div>
-      </div>
-      <div>
-        <div class="grid grid--top price-head">
-          <div class="section-head span-6">
-            <h3 class="price-h" id="pricing-cred">Credentialing <span class="muted">Priced by active providers</span></h3>
-            <p>Every plan includes network status, renewal reminders and the upcoming-due dashboard.</p>
-          </div>
-          <div class="span-6 start-7">
-            <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's Plan screen: the Group plan with 8 of 15 active providers and 4 of 10 users">
-              <div class="mini"><p class="rx-title cr-serif" style="font-size:18px">Your plan: Group</p>
-                <ul class="cr-results"><li><span>Active providers</span><span>8 of 15</span></li><li><span>Users</span><span>4 of 10</span></li></ul></div>
-            </div>
-          </div>
-        </div>
-        <div class="grid">
-          <article class="card card--plan span-3">
-            <h3>Solo</h3>
-            <p class="price"><span class="t-stat">$29</span><span class="per">/ month</span></p>
-            <p class="plan-meta">1 provider · 2 users</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Solo%20plan">Choose this plan</a>
-            <div class="plan-lines"><p>For a solo provider tracking their own panels and renewals.</p></div>
-          </article>
-          <article class="card card--plan span-3 is-featured">
-            <h3>Group</h3>
-            <p class="price"><span class="t-stat">$79</span><span class="per">/ month</span></p>
-            <p class="plan-meta">Up to 15 providers · 10 users</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Group%20plan">Choose this plan</a>
-            <div class="plan-lines"><p>Adds the front-desk lookup, locations, supervisory billing, team roles and spreadsheet import.</p></div>
-          </article>
-          <article class="card card--plan span-3">
-            <h3>Practice</h3>
-            <p class="price"><span class="t-stat">$149</span><span class="per">/ month</span></p>
-            <p class="plan-meta">Up to 50 providers · unlimited users</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Practice%20plan">Choose this plan</a>
-            <div class="plan-lines"><p>Adds credentialing projects with follow-ups and custom fields.</p></div>
-          </article>
-          <article class="card card--plan span-3">
-            <h3>Credentialing company</h3>
-            <p class="price"><span class="t-stat">$299</span><span class="per">/ month</span></p>
-            <p class="plan-meta">150 providers included · $1.50 each after</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Credentialing%20company%20plan">Choose this plan</a>
-            <div class="plan-lines"><p>Adds every client practice in one login and an attestation log for billing.</p></div>
-          </article>
-        </div>
-        <p class="price-foot"><a class="link" href="#demo">Try the app before you choose</a></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="section" id="questions" aria-labelledby="faq-h">
+  <!-- WHICH APP FITS: two questions, the answer updates as you pick (home.js) -->
+  <section class="section" id="fit" aria-labelledby="fit-h">
     <div class="wrap grid grid--top">
       <div class="span-5 stack-4">
-        <h2 id="faq-h">Questions</h2>
-        <p class="t-lead">The things practices ask us first.</p>
-        <ul class="tools">
-          <li><img class="ic ic-40 ic-land" src="assets/icons/aws.svg" loading="lazy" alt="AWS" width="40" height="24"><span>Hosted on AWS under a signed BAA</span></li>
-          <li><img class="ic ic-40" src="assets/icons/xlsx.svg" loading="lazy" alt="Excel workbook" width="40" height="40"><span>Imports provider lists from Excel or CSV</span></li>
-        </ul>
+        <h2 id="fit-h">Not sure where to start?</h2>
+        <p class="t-lead">Answer two questions and we'll point you to the right app.</p>
+        <form class="signup" data-signup novalidate>
+          <label for="signup-email">Or get launch updates by email</label>
+          <div class="signup__row"><input id="signup-email" name="email" type="email" autocomplete="email" placeholder="you@yourpractice.com" required><button class="btn btn--secondary" type="submit">Keep me posted</button></div>
+          <p class="signup__promise">We won't spam you. We hate that too. Don't worry, we're one of the good ones.</p>
+          <p class="signup__msg" data-signup-msg role="status" hidden></p>
+        </form>
       </div>
-      <div class="faq span-6 start-7">
-        <div class="faq__item"><h3>Is patient information kept safe?</h3><p>Both apps are built to the HIPAA Security Rule on AWS, under a signed Business Associate Agreement. Patient fields are encrypted, and you sign Vici's BAA before sending any client details.</p></div>
-        <div class="faq__item"><h3>Can I cancel?</h3><p>Basic and Standard cancel any time. Plus and Group have a 6-month minimum. Credentialing plans are monthly.</p></div>
-        <div class="faq__item"><h3>What if I need more than my plan?</h3><p>On Standard and up, add a Boost Pack ($249), Boost Pack Plus ($499) or Benefit Pack ($109). Pack units last 90 days, and plan units are used first. One-time services cost $45 to $750, 15% off for plan members.</p></div>
-        <div class="faq__item"><h3>Do I need both apps?</h3><p>No. Each app works on its own and has its own price.</p></div>
-        <div class="faq__item"><h3>Who does the billing work?</h3><p>Vici's benefits and claims teams. Each request shows who took it, what they did and when.</p></div>
+      <div class="span-6 start-7 fit" data-fit>
+        <fieldset class="fit__q"><legend>1. Who are you?</legend>
+          <div class="fit__opts" role="radiogroup" aria-label="Who are you?">
+            <button type="button" role="radio" aria-checked="false" data-q="who" data-v="practice">A practice</button>
+            <button type="button" role="radio" aria-checked="false" data-q="who" data-v="company">A credentialing company</button>
+          </div>
+        </fieldset>
+        <fieldset class="fit__q"><legend>2. What takes most of your time?</legend>
+          <div class="fit__opts" role="radiogroup" aria-label="What takes most of your time?">
+            <button type="button" role="radio" aria-checked="false" data-q="pain" data-v="benefits">Benefits checks and claims</button>
+            <button type="button" role="radio" aria-checked="false" data-q="pain" data-v="denials">Denials and appeals</button>
+            <button type="button" role="radio" aria-checked="false" data-q="pain" data-v="panels">Insurance panels and renewals</button>
+            <button type="button" role="radio" aria-checked="false" data-q="pain" data-v="who">Knowing who takes which insurance</button>
+            <button type="button" role="radio" aria-checked="false" data-q="pain" data-v="all">Honestly, all of it</button>
+          </div>
+        </fieldset>
+        <div class="fit__result" data-fit-result aria-live="polite"><p class="fit__wait">Pick an answer to each question.</p></div>
       </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS: hidden until there are real quotes from practices Vic's team serves. Never made up.
+       To show it: remove "hidden", add each quote as <figure class="voice"><blockquote>…</blockquote>
+       <figcaption>Name, role, practice (with their written permission)</figcaption></figure> -->
+  <section class="section ground-surface" id="voices" aria-labelledby="voices-h" hidden>
+    <div class="wrap">
+      <div class="section-head"><h2 id="voices-h">From the practices we work with</h2></div>
+      <div class="voices"></div>
     </div>
   </section>
 </main>
@@ -694,20 +292,21 @@
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">
-        <h2 id="close-h">Try both apps in your browser</h2>
-        <p>No sign-up for the demo. Already a Vici practice? Pick your app under Existing users below.</p>
+        <h2 id="close-h">Pick where to start</h2>
+        <p>Each app has its own page, demo and prices. One click from here.</p>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="#demo">Try the demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <div class="close-two"><a class="btn btn--primary btn--xl" href="billing.html">Billing Assistant<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--primary btn--xl close-two__cr" href="credentialing.html">Credentialing<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+    
     </div>
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">V</span>Vici</a>
+          <a class="nav__logo" href="index.html"><span class="mark mark--initial" aria-hidden="true">V</span>Vici</a>
           <p class="footer__lede">Billing and credentialing apps for mental health practices.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Apps</h3><ul><li><a href="#demo">Billing demo</a></li><li><a href="#tools">Billing tools</a></li><li><a href="#credentialing">Credentialing</a></li><li><a href="#demo-cred">Credentialing demo</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Pricing</h3><ul><li><a href="#pricing-billing">Billing prices</a></li><li><a href="#pricing-cred">Credentialing prices</a></li><li><a href="#how">How billing works</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>About</h3><ul><li><a href="#about">About Vic</a></li><li><a href="#questions">Questions</a></li><li><a href="terms.html">Terms of use</a></li><li><a href="terms.html#demo-terms">Demo terms</a></li><li><a href="terms.html#privacy">Privacy</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Apps</h3><ul><li><a href="billing.html">Billing Assistant</a></li><li><a href="billing.html#demo">Billing demo</a></li><li><a href="credentialing.html">Credentialing</a></li><li><a href="credentialing.html#demo-cred">Credentialing demo</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Pricing</h3><ul><li><a href="billing.html#pricing">Billing prices</a></li><li><a href="credentialing.html#pricing">Credentialing prices</a></li><li><a href="billing.html#how">How billing works</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>About</h3><ul><li><a href="index.html#story">Our story</a></li><li><a href="terms.html">Terms of use</a></li><li><a href="terms.html#demo-terms">Demo terms</a></li><li><a href="terms.html#privacy">Privacy</a></li></ul></div>
         <div class="span-2 footer__col" id="signin"><h3>Existing users: sign in</h3><ul><li><a href="https://billing.vicipractice.com">Billing Assistant</a></li><li><a href="https://app.vicipractice.com">Credentialing</a></li></ul></div>
       </div>
       <div class="footer__legal">
@@ -721,6 +320,6 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="demo.min.js?v=14"></script>
+<script type="module" src="home.js?v=2"></script>
 </body>
 </html>
