@@ -270,6 +270,25 @@ document.addEventListener('click', e => {
   hidePrompt();
   go(appOf(b), b.dataset.go);
 });
+// full screen: the browser's own when it has one, else the window fills the page; the same button or Esc exits
+const fullBtn = $('[data-full]');
+const isFull = () => document.fullscreenElement === demo || demo.classList.contains('is-max');
+function syncFull() {
+  const on = isFull();
+  fullBtn.setAttribute('aria-pressed', on);
+  $('span', fullBtn).textContent = on ? 'Exit full screen' : 'Full screen';
+  $('path', fullBtn).setAttribute('d', on ? 'M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4' : 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4');
+  document.documentElement.classList.toggle('demo-maxed', demo.classList.contains('is-max'));
+  if (tour) requestAnimationFrame(drawStep);
+}
+function exitFull() { if (document.fullscreenElement) document.exitFullscreen(); demo.classList.remove('is-max'); syncFull(); }
+fullBtn?.addEventListener('click', () => {
+  if (isFull()) { exitFull(); return; }
+  if (demo.requestFullscreen) demo.requestFullscreen().catch(() => { demo.classList.add('is-max'); syncFull(); });
+  else { demo.classList.add('is-max'); syncFull(); }
+});
+document.addEventListener('fullscreenchange', syncFull);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && demo.classList.contains('is-max') && pal.hidden && !tour) exitFull(); });
 $('[data-reset]')?.addEventListener('click', () => { history.replaceState(null, '', location.pathname + (isBa(current()) ? '' : '?app=cr') + '#try'); location.reload(); });
 
 /* ======================= Billing Assistant ======================= */

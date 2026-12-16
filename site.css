@@ -450,3 +450,13 @@ button.cr-search:hover { border-color: #d8d1c4; }
   .cr-viewas { width: 100%; }
   .cr-viewas button { flex: 1; padding: 0 6px; font-size: 12.5px; white-space: nowrap; }
 }
+
+/* full screen (Dec 16): the browser's own, or the window filling the page where that isn't offered (iPhone) */
+.demo-bar .demo-full { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; }
+#demo .demo:fullscreen { height: 100vh; width: 100vw; max-width: none; border-radius: 0; margin: 0; background: #fff; }
+#demo .demo.is-max { position: fixed; inset: 0; z-index: 1000; height: 100dvh; width: 100vw; max-width: none; margin: 0; border-radius: 0; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); background: #fff; }
+html.demo-maxed, html.demo-maxed body { overflow: hidden; }
+@media (max-width: 560px) { .demo-bar .demo-full span { display: none; } .demo-bar .demo-full { padding: 0 9px; } }
+html.demo-maxed header.nav { visibility: hidden; }
+html.demo-maxed #demo { z-index: 1000; position: relative; }
+.demo-bar .demo-full span { margin: 0; padding: 0; background: none; border-radius: 0; }
