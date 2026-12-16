@@ -1,0 +1,11 @@
+{
+  "name": "vici-site",
+  "private": true,
+  "description": "vicipractice.com landing page. Edit demo.js and cr-markup.js, then run npm run build: the page loads the scrambled demo.min.js.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  }
+}

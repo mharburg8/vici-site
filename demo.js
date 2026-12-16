@@ -3,6 +3,8 @@
 // the spotlight guides, Search or jump (⌘K), suggest-as-you-type. Everything is made up and stays in this page:
 // no network calls, no storage, no client details.
 
+import CR_HTML from './cr-markup.js';
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,6 +15,7 @@ let pausedAll = false;
 const demo = $('.demo');
 const ba = $('#app-ba');
 const cr = $('#app-cr');
+cr.innerHTML = CR_HTML;   // the Credentialing screens live in the script, not the page source
 const appOf = el => el.closest('.ba, .cr');
 const isBa = app => app === ba;
 const current = () => (ba.hidden ? cr : ba);
@@ -114,6 +117,7 @@ function syncTourBtn() {
   tourBtn.setAttribute('aria-pressed', tour ? 'true' : 'false');
 }
 function startGuide(keys) {
+  if (keys[0].startsWith('c-') && crLocked()) { showGate(); return; }
   const steps = keys.flatMap(k => GUIDES[k].steps);
   hidePrompt(); closePalette();
   tour = { steps, i: 0, el: null };
@@ -242,7 +246,7 @@ function pickApp(tab, quiet) {
   });
   if (urlEl) urlEl.textContent = tab.id === 'tab-ba' ? 'billing.vicipractice.com' : 'app.vicipractice.com';
   closePalette();
-  if (!quiet) { endGuide(); showPrompt(current()); }
+  if (!quiet) { endGuide(); if (current() === cr && crLocked()) showGate(); else showPrompt(current()); }
 }
 tabs.forEach((t, i) => {
   t.addEventListener('click', () => pickApp(t));
@@ -985,6 +989,7 @@ function drawPal() {
   palIn.setAttribute('aria-activedescendant', palItems.length ? 'pal-' + palSel : '');
 }
 function openPalette() {
+  if (current() === cr && crLocked()) { showGate(); return; }
   endGuide(); hidePrompt();
   pal.classList.toggle('is-cr', !isBa(current()));
   pal.hidden = false; palIn.value = ''; palSel = 0; drawPal(); palIn.focus({ preventScroll: true });
@@ -1008,6 +1013,87 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Escape') { if (!pal.hidden) closePalette(); else if (tour) endGuide(); }
 });
 
+/* ======================= the Credentialing demo agreement (client's call, Dec 16) ======================= */
+// Billing Assistant is open to everyone. Credentialing opens after the visitor gives their details and accepts the
+// Demo Terms (terms.html#demo-terms) and the email terms. The record is sent to AGREE_ENDPOINT once Vici has one
+// (set data-agree-endpoint on the demo window); until then it is only remembered in this browser. See README.
+const AGREE_KEY = 'vici-cr-demo-agree';
+const TERMS_VERSION = 'Demo Terms and email notice, draft of 2026-12-16';
+let crAgreed = false;
+try { crAgreed = !!localStorage.getItem(AGREE_KEY); } catch (e) { /* private window: ask each visit */ }
+const gate = document.createElement('div');
+gate.className = 'cr-gate';
+gate.setAttribute('role', 'region');
+gate.setAttribute('aria-labelledby', 'gate-h');
+gate.innerHTML = `<form class="cr-gate__card" novalidate>
+  <p class="cr-gate__kicker">Vici Credentialing demo</p>
+  <h3 class="cr-serif" id="gate-h">Before you explore: a quick agreement</h3>
+  <div class="cr-gate__why"><b>Why we ask.</b> AI tools and automated scrapers now copy software demos, screens and ideas in minutes. Asking each visitor who they are and to agree not to copy it lets us keep this demo open to real practices and credentialing companies while protecting the work behind it. Billing Assistant needs no sign-up.</div>
+  <div class="cr-gate__grid">
+    <label><span>Full name <i>(required)</i></span><input name="name" autocomplete="name" maxlength="120" required></label>
+    <label><span>Work email <i>(required)</i></span><input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+    <label><span>Practice or company name <i>(required)</i></span><input name="org" autocomplete="organization" maxlength="160" required></label>
+    <label><span>I'm exploring for <i>(required)</i></span><select name="kind" required><option value="">Choose one…</option><option>My practice</option><option>My credentialing company</option></select></label>
+  </div>
+  <div class="cr-gate__terms" tabindex="0" aria-label="Demo terms summary">
+    <p><b>Demo Terms, in short.</b> You may use this demo only to see whether Vici Credentialing fits your own practice or credentialing company. You agree not to:</p>
+    <ul><li>copy, recreate or adapt its screens, features, workflows, wording or design;</li>
+      <li>screenshot, screen record, screen share, photograph or film it, or let anyone else see it;</li>
+      <li>scrape it, or use bots, AI tools or AI agents to read, copy, summarize, train on or rebuild it;</li>
+      <li>use it to build, improve or market a competing product or service.</li></ul>
+    <p>If you break these terms, Vici Practice LLC may take legal action against you and your organization, including asking a court to stop it and seeking money damages and, where the law allows, attorney's fees.</p>
+  </div>
+  <label class="cr-gate__check"><input type="checkbox" name="terms" required><span>I agree to the <a href="terms.html#demo-terms" target="_blank" rel="noopener">Demo Terms</a> and the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a>, on behalf of myself and the organization named above. <i>(required)</i></span></label>
+  <label class="cr-gate__check"><input type="checkbox" name="mail" required><span>Vici Practice LLC may keep my name, email, organization and the date and time I agreed, as the record of this agreement, and may email me about Vici. I can unsubscribe from emails at any time, and my details are never sold. See the <a href="terms.html#privacy" target="_blank" rel="noopener">privacy notice</a>. <i>(required)</i></span></label>
+  <p class="cr-gate__err" role="alert" hidden></p>
+  <div class="cr-gate__do"><button type="submit" class="cr-btn">Agree and open the demo</button><button type="button" class="cr-btn cr-btn--quiet" data-gate-back>Back to Billing Assistant</button></div>
+  <p class="cr-gate__fine">Please don't enter any client or patient information. The demo uses made-up practices and people.</p>
+</form>`;
+cr.append(gate);
+const gateForm = $('form', gate), gateErr = $('.cr-gate__err', gate);
+function lockCr() { cr.classList.toggle('is-locked', !crAgreed); gate.hidden = crAgreed; }
+const crLocked = () => !crAgreed;
+function showGate() { if (ba.hidden === false) pickApp(tabs[1], true); endGuide(); hidePrompt(); closePalette(); lockCr(); $('input', gate).focus({ preventScroll: true }); }
+$('[data-gate-back]', gate).addEventListener('click', () => { pickApp(tabs[0]); tabs[0].focus(); });
+gateForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(gateForm));
+  const miss = [];
+  if (!String(f.name || '').trim()) miss.push('your name');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(f.email || '').trim())) miss.push('a work email like name@practice.com');
+  if (!String(f.org || '').trim()) miss.push('your practice or company name');
+  if (!f.kind) miss.push('who you are exploring for');
+  if (!f.terms) miss.push('agreement to the Demo Terms');
+  if (!f.mail) miss.push('agreement to the email and record terms');
+  $$('input, select', gateForm).forEach(el => el.removeAttribute('aria-invalid'));
+  if (miss.length) {
+    gateErr.textContent = 'Please add ' + miss.join(', ') + '.';
+    gateErr.hidden = false;
+    const first = $$('input, select', gateForm).find(el => el.type === 'checkbox' ? !el.checked : !el.value.trim());
+    if (first) { first.setAttribute('aria-invalid', 'true'); first.focus(); }
+    return;
+  }
+  const record = { name: f.name.trim(), email: f.email.trim(), organization: f.org.trim(), exploring_for: f.kind,
+    agreed_to: TERMS_VERSION, email_consent: true, agreed_at: new Date().toISOString(), page: location.origin + location.pathname };
+  const endpoint = demo.dataset.agreeEndpoint;
+  if (endpoint) {
+    const btn = $('[type="submit"]', gateForm); btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(record) });
+      if (!r.ok) throw new Error(r.status);
+    } catch (err) {
+      btn.disabled = false; btn.textContent = 'Agree and open the demo';
+      gateErr.textContent = "We couldn't save your agreement. Check your connection and try again."; gateErr.hidden = false;
+      return;
+    }
+  }
+  crAgreed = true;
+  try { localStorage.setItem(AGREE_KEY, JSON.stringify({ at: record.agreed_at, v: TERMS_VERSION })); } catch (err) { /* fine */ }
+  gateErr.hidden = true; lockCr(); crShow('c-home');
+  showPrompt(cr);
+});
+lockCr();
+
 /* ======================= start ======================= */
 drawLeft(); drawLists(); calc(); drawCrChrome(); choose('benefits_check');
 show(ba, 'home'); crShow('c-home');
@@ -1015,6 +1101,7 @@ if (new URLSearchParams(location.search).get('app') === 'cr') {   // Reset demo 
   history.replaceState(null, '', location.pathname + '#try');
   pickApp(tabs[1]);
 } else showPrompt(ba);
+lockCr();
 
 /* pricing: the switch at the top marks the app you jumped to */
 $$('.price-switch a').forEach(a => a.addEventListener('click', () => {
