@@ -48,20 +48,29 @@ const GUIDES = {
     { s: 'ask', g: 'chat-bar', t: 'Click a suggested question above, or type your own here. Answers name their source, and questions about a patient are refused.' }] },
   'search': { title: 'Search or jump anywhere', kw: 'search find jump go to page quick command', steps: [
     { s: null, g: 'search', pos: 'side', t: 'Search or jump anywhere: click here or press ⌘K (Ctrl K on Windows).' }] },
-  // Vici Credentialing
+  // Vici Credentialing (vici-credentialing app/services/guides.py)
+  'c-company': { title: 'Work across your client practices', kw: 'company practices switch client all practices agency', steps: [
+    { s: 'c-home', g: 'c-company-table', prep: () => { if (crs.as !== 'company' || crs.scope !== 'all') { crs.as = 'company'; crs.scope = 'all'; drawCrChrome(); crShow('c-home'); } }, t: "You're signed in as Northstar, a credentialing company. Every client practice at a glance: what's overdue, due soon and waiting on a follow-up." },
+    { s: null, g: 'c-scope', pos: 'side', t: 'Switch practices here. Pick <b>Cedar Grove Counseling</b>, or click <b>Open</b> on its row.' }] },
   'c-find': { title: "Find who can see a client's insurance", kw: 'who takes insurance lookup find provider scheduler front desk', steps: [
-    { s: 'c-home', g: 'home-find', t: "Type the client's insurance (try Aetna) and click <b>Find providers</b>." },
-    { s: 'c-lookup', g: 'lookup-results', prep: () => lookup(), t: "In network first, then supervisory billing with the supervisor named. Pending providers aren't bookable yet." }] },
+    { s: 'c-home', g: 'home-find', room: 190, prep: () => ensurePractice(), t: "Type the client's insurance (try Aetna), then pick it from the list. The matching providers show next." },
+    { s: 'c-lookup', g: 'lookup-results', prep: () => ensurePractice(), t: "In network first, then supervisory billing with the supervisor named. Pending providers aren't bookable yet." }] },
   'c-network': { title: "See everyone's network status at once", kw: 'network status grid payer in network pending supervisory', steps: [
     nav('nav-c-network', 'Network'),
-    { s: 'c-network', g: 'network-chips', t: "Who's in network with which payer, all on one screen. Click a status to pick out those providers." }] },
+    { s: 'c-network', g: 'network-chips', prep: () => ensurePractice(), t: "Who's in network with which payer, all on one screen. Click a status to pick out those providers." }] },
+  'c-projects': { title: 'Track a credentialing application', kw: 'projects application follow up payer submitted fee', steps: [
+    nav('nav-c-projects', 'Projects'),
+    { s: 'c-projects', g: 'c-projects-table', t: 'Every application with its follow-up date. Overdue follow-ups are flagged, and the fees add up at the bottom.' }] },
   'c-due': { title: 'Mark a renewal or attestation done', kw: 'due renewal attestation caqh license done expire', steps: [
     nav('nav-c-due', 'Due'),
     { s: 'c-due', g: 'due-list', t: "Click <b>Done</b> when it's renewed; the next date is set for you." }] },
+  'c-client': { title: "See what your client sees", kw: 'client practice view portal login owner see it as', steps: [
+    { s: null, g: 'c-viewas', prep: () => { if (crs.as !== 'company') { crs.as = 'company'; drawCrChrome(); crShow(visibleScreenOf(cr) || 'c-home'); } }, t: 'Now see what your client sees. Click <b>The practice (client)</b>.' },
+    { s: 'c-home', g: 'c-asnote', prep: () => { if (crs.as !== 'practice') setAs('practice'); }, t: "This is the practice's own login: only their practice, with no switcher and none of your other clients. Click <b>Credentialing company</b> to switch back." }] },
   'c-search': { title: 'Search or jump anywhere', kw: 'search find jump go to page provider payer', steps: [
-    { s: null, g: 'c-search', pos: 'side', t: 'Search providers, payers and pages: click here or press ⌘K (Ctrl K on Windows).' }] },
+    { s: null, g: 'c-search', pos: 'side', t: 'Search providers, payers and pages, or ask how: click here or press ⌘K (Ctrl K on Windows).' }] },
 };
-const TOURS = { ba: ['client-new', 'client-track', 'units', 'fee-calc', 'ask', 'search'], cr: ['c-find', 'c-network', 'c-due', 'c-search'] };
+const TOURS = { ba: ['client-new', 'client-track', 'units', 'fee-calc', 'ask', 'search'], cr: ['c-company', 'c-find', 'c-network', 'c-projects', 'c-due', 'c-client', 'c-search'] };
 const tourLen = k => TOURS[k].reduce((n, g) => n + GUIDES[g].steps.length, 0);
 const TIPS = {
   home: ['Send us a request, follow every step, and see what you have left, all from here.', 'client-new'],
@@ -71,6 +80,8 @@ const TIPS = {
   fees: ['Plan numbers only: no client names or dates of birth. Nothing here is saved.', 'fee-calc'],
   ask: ['Ask about the rule, never a patient.', 'ask'],
   'c-home': ["This is your day at a glance: what's overdue, what's coming up and which follow-ups are due.", 'c-find'],
+  'c-practices': ['Open a practice to work in it. Switch back to All practices at the top any time.', 'c-company'],
+  'c-projects': ['Every application, with the next follow-up worked out from the last contact.', 'c-projects'],
   'c-lookup': ['Type the insurance. In-network providers come first.', 'c-find'],
   'c-network': ["Who's in network with which payer, all on one screen.", 'c-network'],
   'c-due': ["Everything due across your providers. Click Done when it's renewed and the next date is set for you.", 'c-due'],
@@ -114,7 +125,16 @@ function nextStep() {
   if (!tour) return;
   if (tour.i >= tour.steps.length - 1) endGuide(); else { tour.i += 1; drawStep(); }
 }
-const visibleScreen = () => { const s = $$('[data-screen]', current()).find(x => !x.hidden); return s && s.dataset.screen; };
+const visibleScreenOf = app => { const s = $$('[data-screen]', app).find(x => !x.hidden); return s && s.dataset.screen; };
+const visibleScreen = () => visibleScreenOf(current());
+const go = (app, name) => (app === cr ? crShow(name) : show(app, name));
+// things that aren't a button click (picking from a list, switching practice) move the tour on too
+function tourEvent(g) {
+  if (!tour) return;
+  const nx = tour.steps[tour.i + 1];
+  if (tour.steps[tour.i].g === g) nextStep();
+  else if (nx && nx.g === g) { tour.i += 1; nextStep(); }
+}
 // the top bar's button: take the whole tour of the app on screen, or end it
 tourBtn?.addEventListener('click', () => { if (tour) endGuide(); else startGuide(TOURS[isBa(current()) ? 'ba' : 'cr']); });
 // clicking the lit target does what it says; the tour follows when the screen changed or a sidebar step is next
@@ -138,10 +158,10 @@ demo.addEventListener('click', e => {
 function drawStep() {
   if (!tour) return;
   const st = tour.steps[tour.i];
-  const app = (st.s || st.g).startsWith('c-') || st.g.startsWith('nav-c-') ? cr : ba;
+  const app = (st.s || st.g).startsWith('c-') || st.g.startsWith('nav-c-') || st.g === 'home-find' || st.g.startsWith('lookup-') || st.g === 'network-chips' || st.g === 'due-list' ? cr : ba;
   if (app.hidden) pickApp(app === ba ? tabs[0] : tabs[1], true);
   if (st.prep) st.prep();
-  if (st.s && visibleScreen() !== st.s) show(app, st.s);
+  if (st.s && visibleScreen() !== st.s) go(app, st.s);
   const el = $(`[data-guide="${st.g}"]`, app);
   if (!el) { endGuide(); return; }
   tour.el = el;
@@ -160,7 +180,7 @@ function drawStep() {
   if (back) back.onclick = () => {   // going back to a "click this" step shows the screen it started on
     tour.i -= 1;
     let j = tour.i; while (j > 0 && !tour.steps[j].s) j -= 1;
-    const s = tour.steps[j].s; if (s && !tour.steps[tour.i].s) show(appOf($(`[data-screen="${s}"]`)), s);
+    const s = tour.steps[j].s; if (s && !tour.steps[tour.i].s) go(appOf($(`[data-screen="${s}"]`)), s);
     drawStep();
   };
   spot.hidden = false; bubble.hidden = false;
@@ -176,7 +196,8 @@ function place(el) {
     const top = Math.max(r.top, m.top + 4), bottom = Math.min(r.bottom, m.bottom - 4);
     r = { top, bottom, left: r.left, right: r.right, width: r.width, height: Math.max(0, bottom - top) };
   }
-  const top = r.top - c.top - pad, left = r.left - c.left - pad, w = r.width + pad * 2, h = r.height + pad * 2;
+  const room = (tour && tour.steps[tour.i].room) || 0;   // leave space lit for a suggestion list that opens below
+  const top = r.top - c.top - pad, left = r.left - c.left - pad, w = r.width + pad * 2, h = Math.min(r.height + pad * 2 + room, c.height - top - 8);
   Object.assign(spot.style, { top: top + 'px', left: left + 'px', width: w + 'px', height: h + 'px' });
   const bw = bubble.offsetWidth, bh = bubble.offsetHeight, pos = bubble.dataset.pos;
   const clampT = t => Math.min(Math.max(46, t), c.height - bh - 8), clampL = l => Math.min(Math.max(8, l), c.width - bw - 8);
@@ -247,10 +268,9 @@ document.addEventListener('click', e => {
   // a click on the step's own target moves the tour on (above); any other screen change ends it
   if (tour && !bubble.contains(e.target) && !(tour.el && tour.el.contains(b))) endGuide();
   hidePrompt();
-  show(appOf(b), b.dataset.go);
-  if (b.dataset.go === 'c-lookup') lookup();
+  go(appOf(b), b.dataset.go);
 });
-$('[data-reset]')?.addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search + '#try'); location.reload(); });
+$('[data-reset]')?.addEventListener('click', () => { history.replaceState(null, '', location.pathname + (isBa(current()) ? '' : '?app=cr') + '#try'); location.reload(); });
 
 /* ======================= Billing Assistant ======================= */
 const left = { bc: 6, cp: 2, fa: 0 };
@@ -365,6 +385,7 @@ function choose(key) {
   clearErrs(); syncShow(); drawEst();
   show(ba, 'details');
 }
+function ensurePractice() { if (combined()) { crs.scope = 'cg'; drawCrChrome(); crShow(visibleScreenOf(cr) || 'c-home'); } }
 function ensurePick() { if (visibleScreen() !== 'details') choose(pick); }
 // the tour fills what's still empty with made-up answers, so Send works on the first click
 function sampleFill() {
@@ -555,75 +576,319 @@ $('[data-chatform]', ba).addEventListener('submit', e => {
 });
 
 /* ======================= Credentialing ======================= */
-const PAYERS = ['Aetna', 'Blue Cross NC', 'Cigna', 'Medicare'];
-// the app's own demo practice (vici-credentialing app/seed.py), statuses per payer in PAYERS order
-const PROVIDERS = [
-  ['Tanya Brooks, PMHNP-BC', ['in', 'pend', '', 'in'], 'Cary'],
-  ['Sofia Garcia, LCSWA', ['', 'sup:Hale', '', 'ne'], 'Cary'],
-  ['Rebecca Hale, LCSW', ['in', 'in', 'in', 'in'], 'Cary'],
-  ['Daniel Kim, PhD', ['in', 'in', '', ''], 'Durham'],
-  ['Erin Moore, LMFT', ['in', 'in', 'out', 'in'], 'Durham'],
-  ['Linh Nguyen, LCMHC', ['in', 'in', 'pend', 'ne'], 'Durham'],
-  ['Kwame Osei, LCMHC-S', ['in', 'in', 'in', 'in'], 'Cary'],
-  ['Arjun Patel, LCMHCA', ['sup:Osei', 'sup:Osei', 'ne', ''], 'Cary'],
-];
+// The app's own demo data (vici-credentialing app/seed.py): Northstar Credentialing (a credentialing company) runs
+// Cedar Grove Counseling and Lakeside Therapy. "See it as" flips between Northstar's login and the practice's own.
+const PRACTICES = {
+  cg: { name: 'Cedar Grove Counseling', tier: ['Practice', 149, 'Up to 50 providers, unlimited users'], max: 50,
+    payers: ['Aetna', 'Blue Cross NC', 'Cigna', 'Medicare'],
+    plans: { 'Blue Cross NC': ['PPO', 'HMO (Blue Local)', 'Medicare Advantage'], Aetna: [], Cigna: [], Medicare: [] },
+    locs: [['Raleigh – Downtown', 'Raleigh, NC'], ['Cary Office', 'Cary, NC'], ['Telehealth', '', 1]],
+    // name, statuses in payers order, locations, license, expires, supervisor
+    providers: [
+      ['Tanya Brooks, PMHNP-BC', ['in', 'pend', '', 'in'], ['Cary Office', 'Telehealth'], 'Psychiatric NP · NC', 'Aug 3, 2027', ''],
+      ['Sofia Garcia, LCSWA', ['', 'sup:Hale', '', 'ne'], ['Cary Office'], 'Clinical Social Worker Associate · NC', 'Dec 11, 2026', 'Rebecca Hale'],
+      ['Rebecca Hale, LCSW', ['in', 'in', 'in', 'in'], ['Raleigh – Downtown', 'Cary Office'], 'Clinical Social Worker · NC', 'Jun 30, 2027', ''],
+      ['Daniel Kim, PhD', ['in', 'in', '', ''], ['Raleigh – Downtown'], 'Psychologist · NC', 'Dec 31, 2027', ''],
+      ['Erin Moore, LMFT', ['in', 'in', 'out', 'in'], ['Raleigh – Downtown', 'Telehealth'], 'Marriage and Family Therapist · NC', 'Apr 30, 2027', ''],
+      ['Linh Nguyen, LCMHC', ['in', 'in', 'pend', 'ne'], ['Raleigh – Downtown'], 'Clinical Mental Health Counselor · NC', 'Feb 28, 2027', ''],
+      ['Kwame Osei, LCMHC-S', ['in', 'in', 'in', 'in'], ['Cary Office', 'Telehealth'], 'Clinical Mental Health Counselor Supervisor · NC', 'Sep 30, 2027', ''],
+      ['Arjun Patel, LCMHCA', ['sup:Osei', 'sup:Osei', 'ne', ''], ['Cary Office'], 'Clinical Mental Health Counselor Associate · NC', 'Mar 31, 2027', 'Kwame Osei'],
+    ],
+    team: [['Dana Whitfield', 'Owner', 'Active · two-step on'], ['Marcus Lee', 'Credentialer', 'Active · two-step on'], ['Priya Natarajan', 'Scheduler', 'Active · two-step on'], ['Sam Ortiz', 'Read-only', 'Active · two-step on']],
+    owner: ['Dana Whitfield', 'Owner'],
+    due: [
+      { when: 'Dec 6', badge: ['over', '10 days overdue'], what: 'Payer directory · UnitedHealthcare', who: 'Kwame Osei, LCMHC-S', every: 90, next: 'Mar 16, 2027' },
+      { when: 'Dec 11', badge: ['over', '5 days overdue'], what: 'License renewal', who: 'Sofia Garcia, LCSWA', every: 0 },
+      { when: 'Dec 13', badge: ['over', '3 days overdue'], what: 'CAQH attestation', who: 'Rebecca Hale, LCSW', every: 120, next: 'Apr 15, 2027' },
+      { when: 'Dec 21', badge: ['pend', 'in 5 days'], what: 'CAQH attestation', who: 'Arjun Patel, LCMHCA', every: 120, next: 'Apr 20, 2027' },
+      { when: 'Dec 25', badge: ['pend', 'in 9 days'], what: 'Payer directory · UnitedHealthcare', who: 'Rebecca Hale, LCSW', every: 90, next: 'Mar 25, 2027' },
+      { when: 'Dec 28', badge: ['pend', 'in 12 days'], what: 'CAQH attestation', who: 'Kwame Osei, LCMHC-S', every: 120, next: 'Apr 27, 2027' },
+    ],
+    // provider, payer, type, status, assigned, submitted, last contact, follow-up, follow-up chip, fee, reference
+    projects: [
+      ['Arjun Patel, LCMHCA', 'NC Medicaid', 'Add Provider to Existing Group Contract', 'Submitted to Payer', 'Marcus Lee', 'Nov 26', '', 'Dec 10', 'over', 75, 'NCT-88213'],
+      ['Erin Moore, LMFT', 'Cigna', 'Add Provider to Existing Group Contract', 'Submitted to Payer', 'Marcus Lee', 'Sep 12', 'Oct 7', 'Dec 6', 'over', 0, 'CIG-4471'],
+      ['Linh Nguyen, LCMHC', 'UnitedHealthcare', 'Add Provider to Existing Group Contract', 'Waiting on Provider Next Steps', 'Marcus Lee', 'Oct 2', 'Oct 15', 'Dec 14', 'over', 150, ''],
+      ['Daniel Kim, PhD', 'Aetna', 'Recredentialing', 'Submitted to Payer', 'Marcus Lee', 'Dec 6', '', 'Jan 5', 'ok', 50, ''],
+      ['Tanya Brooks, PMHNP-BC', 'Blue Cross NC', 'Add Provider to Existing Group Contract', 'Delayed', 'Marcus Lee', 'Oct 27', 'Nov 6', 'Jan 5', 'ok', 150, 'BCBS-55102'],
+      ['Kwame Osei, LCMHC-S', 'Tricare East', 'Add Provider to Existing Group Contract', 'Completed', 'Marcus Lee', 'Jul 29', 'Nov 16', '', 'closed', 150, ''],
+    ],
+    fees: { 'Aetna · Master Level': { 90791: 140, 90834: 85, 90837: 118 }, 'Aetna · Psychologist': { 90791: 165, 90834: 95, 90837: 132 }, 'Blue Cross NC · Master Level': { 90791: 130, 90834: 80, 90837: 110 } },
+  },
+  lk: { name: 'Lakeside Therapy', tier: ['Group', 79, 'Up to 15 providers, 10 users'], max: 15,
+    payers: ['Aetna', 'UnitedHealthcare', 'NC Medicaid'],
+    plans: { Aetna: [], UnitedHealthcare: [], 'NC Medicaid': [] },
+    locs: [['Lakeside Office', 'Durham, NC'], ['Telehealth', '', 1]],
+    providers: [
+      ['Nora Bennett, LCSW', ['in', 'pend', ''], ['Lakeside Office', 'Telehealth'], 'Clinical Social Worker · NC', 'Feb 24, 2027', ''],
+      ['Owen Fitzgerald, LCMHC', ['in', '', 'in'], ['Lakeside Office'], 'Clinical Mental Health Counselor · NC', 'Dec 12, 2026', ''],
+    ],
+    team: [['Avery Stone', 'Owner', 'Active · two-step on']],
+    owner: ['Avery Stone', 'Owner'],
+    due: [
+      { when: 'Dec 12', badge: ['over', '4 days overdue'], what: 'License renewal', who: 'Owen Fitzgerald, LCMHC', every: 0 },
+      { when: 'Dec 17', badge: ['pend', 'tomorrow'], what: 'CAQH attestation', who: 'Owen Fitzgerald, LCMHC', every: 120, next: 'Apr 16, 2027' },
+      { when: 'Jan 23', badge: ['pend', 'in 38 days'], what: 'CAQH attestation', who: 'Nora Bennett, LCSW', every: 120, next: 'May 23, 2027' },
+    ],
+    projects: [
+      ['Nora Bennett, LCSW', 'UnitedHealthcare', 'Add Provider to Existing Group Contract', 'Submitted to Payer', 'Riley Park', 'Oct 12', 'Oct 13', 'Dec 12', 'over', 150, 'UHC-20931'],
+    ],
+    fees: { 'Aetna · Master Level': { 90791: 140, 90834: 85, 90837: 118 } },
+  },
+};
+const COMPANY = { name: 'Northstar Credentialing', staff: [['Morgan Ellis', 'Company admin'], ['Riley Park', 'Company staff']] };
+const crs = { as: 'company', scope: 'all' };
+const combined = () => crs.as === 'company' && crs.scope === 'all';
+const pk = () => (crs.scope === 'all' ? 'cg' : crs.scope);
+const P = () => PRACTICES[pk()];
+const PER_PRACTICE = ['c-lookup', 'c-providers', 'c-network', 'c-fees', 'c-payers', 'c-locations', 'c-team', 'c-plan'];
 const LABEL = { in: 'In network', pend: 'Pending', out: 'Out of network', ne: 'Not eligible', sup: 'Supervisory' };
 const stHtml = s => {
   if (!s) return '<span class="cr-dim">—</span>';
   const [k, who] = s.split(':');
   return `<span class="cr-st cr-st--${k}">${LABEL[k]}${who ? ' · ' + who : ''}</span>`;
 };
+const overdueOf = p => p.due.filter(d => d.badge[0] === 'over' && !d.done).length;
+const soonOf = p => p.due.filter(d => d.badge[0] === 'pend' && !d.done && parseInt(d.badge[1].replace(/\D/g, '') || '1') <= 30).length;
+const followOf = p => p.projects.filter(x => x[8] === 'over').length;
+const pendOf = p => p.providers.reduce((n, pr) => n + pr[1].filter(s => s === 'pend').length, 0);
+const crScreen = n => $(`[data-screen="${n}"]`, cr);
+const crPill = t => `<span class="cr-pill">${esc(t)}</span>`;
+
+function drawCrChrome() {
+  const co = crs.as === 'company';
+  $('[data-cr-brand]', cr).textContent = co ? COMPANY.name : P().name;
+  $('.cr-scope', cr).hidden = !co;
+  $('[data-scope]', cr).innerHTML = `<option value="all">All practices (${Object.keys(PRACTICES).length})</option>` +
+    Object.entries(PRACTICES).map(([k, p]) => `<option value="${k}">${esc(p.name)}</option>`).join('');
+  $('[data-scope]', cr).value = crs.scope;
+  $$('[data-co]', cr).forEach(n => { n.hidden = !co; });
+  $$('[data-one]', cr).forEach(n => { n.hidden = combined(); });
+  $('[data-acct-label]', cr).textContent = combined() ? 'Account' : 'Practice';
+  $$('[data-as]', cr).forEach(b => b.setAttribute('aria-pressed', b.dataset.as === crs.as));
+  const who = co ? [crs.scope === 'all' ? 'Morgan Ellis' : 'Morgan Ellis', 'Company admin'] : P().owner;
+  $('[data-cr-user]', cr).textContent = who[0]; $('[data-cr-role]', cr).textContent = who[1];
+  const note = $('[data-asnote]', cr);
+  note.hidden = co;
+  note.innerHTML = co ? '' : `<b>You're seeing ${esc(P().name)}'s own login.</b> Their team sees only their practice: the same providers, renewals and statuses you keep up to date, without the practice switcher or your other clients.`;
+}
+function setScope(v) { crs.scope = v; drawCrChrome(); const cur = visibleScreenOf(cr) || 'c-home'; crShow(cur); tourEvent('c-scope'); }
+function setAs(v) {
+  crs.as = v;
+  if (v === 'practice' && crs.scope === 'all') crs.scope = 'cg';
+  drawCrChrome(); crShow(visibleScreenOf(cr) && !['c-practices', 'c-company'].includes(visibleScreenOf(cr)) ? visibleScreenOf(cr) : 'c-home');
+  if (v === 'practice') tourEvent('c-viewas');
+}
+$('[data-scope]', cr).addEventListener('change', e => setScope(e.target.value));
+$$('[data-as]', cr).forEach(b => b.addEventListener('click', () => setAs(b.dataset.as)));
+
+// every screen draws from the data above, for the practice being viewed (or all of them)
+let pickNext = null;
+function crShow(name) {
+  if (combined() && PER_PRACTICE.includes(name)) { pickNext = name; name = 'c-practices'; } else if (name !== 'c-practices') pickNext = null;
+  const draw = CR_DRAW[name]; if (draw) draw(crScreen(name));
+  show(cr, name);
+  if (pickNext && name === 'c-practices') $$('.cr-nav', cr).forEach(n => { if (n.dataset.go === pickNext) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); });
+}
+const CR_DRAW = {
+  'c-home'(el) {
+    if (combined()) {
+      const ps = Object.entries(PRACTICES);
+      const tot = f => ps.reduce((n, [, p]) => n + f(p), 0);
+      const items = ps.flatMap(([k, p]) => p.due.filter(d => !d.done).map(d => ({ ...d, pn: p.name }))).slice(0, 6);
+      el.innerHTML = `<p class="cr-hello">Hello, Morgan</p><p class="cr-serif cr-h1">${COMPANY.name} · all practices</p>
+        <div class="cr-stats"><div><b>${ps.length}</b><span>practices · ${tot(p => p.providers.length)} providers</span></div><div><b class="is-attn">${tot(overdueOf)}</b><span>overdue</span></div><div><b class="is-attn">${tot(soonOf)}</b><span>due in 30 days</span></div><div><b class="is-attn">${tot(followOf)}</b><span>follow-ups this week</span></div></div>
+        <div class="cr-card cr-flush" style="margin-top:12px" data-guide="c-company-table"><table class="cr-table cr-table--plain"><thead><tr><th>Practice</th><th>Overdue</th><th>Due in 30 days</th><th>Follow-ups</th><th>Pending</th><th></th></tr></thead><tbody>
+        ${ps.map(([k, p]) => `<tr><td><span class="cr-prov">${esc(p.name)}</span></td><td>${overdueOf(p) ? `<span class="cr-st cr-st--over">${overdueOf(p)}</span>` : 0}</td><td>${soonOf(p)}</td><td>${followOf(p)}</td><td>${pendOf(p)}</td><td><button type="button" class="cr-btn cr-btn--quiet" data-open-p="${k}">Open</button></td></tr>`).join('')}</tbody></table></div>
+        <div class="cr-two"><div class="cr-card"><p class="cr-h2">Coming up (next 30 days)</p><ul class="cr-list">${items.map(d => `<li><span><span class="cr-link">${esc(d.who)}</span> ${crPill(d.pn)}<small>${esc(d.what)} · ${d.when}</small></span><span class="cr-st cr-st--${d.badge[0]}">${d.badge[1]}</span></li>`).join('')}</ul></div>
+        <div class="cr-card"><p class="cr-h2">Follow-ups due this week</p><ul class="cr-list">${ps.flatMap(([, p]) => p.projects.filter(x => x[8] === 'over').map(x => `<li><span><span class="cr-link">${esc(x[0])}</span> ${crPill(p.name)}<small>${esc(x[1])} · ${esc(x[3])}</small></span><span class="cr-st cr-st--over">Follow up</span></li>`)).join('')}</ul></div></div>`;
+      $$('[data-open-p]', el).forEach(b => b.onclick = () => { $('[data-scope]', cr).value = b.dataset.openP; setScope(b.dataset.openP); });
+      return;
+    }
+    const p = P(), first = crs.as === 'company' ? 'Morgan' : p.owner[0].split(' ')[0];
+    el.innerHTML = `<p class="cr-hello">Hello, ${first}</p><p class="cr-serif cr-h1">${esc(p.name)}</p>
+      <div class="cr-card" data-guide="home-find"><p style="font-weight:600;margin-bottom:10px">Client has insurance… who can see them?</p>
+        <div class="cr-find" style="grid-template-columns:minmax(0,1fr) auto"><span class="sg"><input aria-label="Client's insurance" data-home-q placeholder="Type the client's insurance, e.g. Aetna or PPO" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"></span><button class="cr-btn" data-home-find>Find providers</button></div></div>
+      <div class="cr-stats"><div><b>${p.providers.length}</b><span>active providers</span></div><div><b class="is-attn" data-overdue>${overdueOf(p)}</b><span>overdue</span></div><div><b class="is-attn">${soonOf(p)}</b><span>due in 30 days</span></div><div><b class="is-attn">${followOf(p)}</b><span>follow-ups this week</span></div></div>
+      <div class="cr-two"><div class="cr-card"><p class="cr-h2">Coming up (next 30 days)</p><ul class="cr-list">${p.due.filter(d => !d.done).slice(0, 5).map(d => `<li><span><span class="cr-link">${esc(d.who)}</span><small>${esc(d.what)} · ${d.when}</small></span><span class="cr-st cr-st--${d.badge[0]}">${d.badge[1]}</span></li>`).join('')}</ul></div>
+      <div class="cr-card"><p class="cr-h2">Pending applications</p><ul class="cr-list">${p.providers.flatMap(pr => pr[1].map((s, i) => s === 'pend' ? `<li><span><span class="cr-link">${esc(pr[0])}</span><small>${esc(p.payers[i])}</small></span><span class="cr-st cr-st--pend">Pending</span></li>` : '')).join('') || '<li><span class="cr-dim">Nothing pending.</span></li>'}</ul></div></div>`;
+    const q = $('[data-home-q]', el);
+    suggest(q, payerChoices(), homeFind);
+    $('[data-home-find]', el).onclick = homeFind;
+  },
+  'c-lookup'() {
+    const p = P();
+    $('[data-loc]', cr).innerHTML = '<option>Any location</option>' + p.locs.map(l => `<option>${esc(l[0])}</option>`).join('');
+    if (!p.payers.some(x => x.toLowerCase().includes($('[data-q]', cr).value.trim().toLowerCase()))) $('[data-q]', cr).value = p.payers[0];
+    lookup();
+  },
+  'c-due'(el) {
+    const list = combined() ? Object.entries(PRACTICES).flatMap(([k, p]) => p.due.map((d, i) => ({ d, k, i, pn: p.name }))) : P().due.map((d, i) => ({ d, k: pk(), i }));
+    el.innerHTML = `<p class="cr-serif cr-h1">Renewals and attestations</p><div class="cr-card" data-guide="due-list"><ul class="cr-due">${list.map(({ d, k, i, pn }) => `<li class="${d.done ? 'is-done' : ''}"><span>${d.when}<small><span class="cr-st cr-st--${d.badge[0]}">${d.badge[1]}</span></small></span><span>${esc(d.what)}${pn ? ' ' + crPill(pn) : ''}<small>${esc(d.who)}${d.every ? ' · every ' + d.every + ' days' : ' · one-off'}</small></span>${d.done ? `<span class="cr-ok">${d.every ? 'Done · next ' + d.next : 'Done'}</span>` : `<button class="cr-btn cr-btn--quiet" data-done="${k}:${i}">Done</button>`}</li>`).join('')}</ul></div>`;
+    $$('[data-done]', el).forEach(b => b.addEventListener('click', () => { const [k, i] = b.dataset.done.split(':'); PRACTICES[k].due[+i].done = true; CR_DRAW['c-due'](el); place2(); }));
+  },
+  'c-practices'(el) {
+    const ps = Object.entries(PRACTICES);
+    el.innerHTML = `<div class="cr-head"><p class="cr-serif cr-h1">${COMPANY.name}: practices</p><button type="button" class="cr-btn cr-btn--quiet" data-go-company>Add a client practice</button></div>
+      ${pickNext ? '<p class="cr-alert">That page works on one practice at a time. Pick which one:</p>' : ''}
+      <div class="cr-card cr-flush"><table class="cr-table cr-table--plain"><thead><tr><th>Practice</th><th>Providers</th><th>Overdue</th><th>Due in 30 days</th><th>Follow-ups this week</th><th>Pending applications</th><th></th></tr></thead><tbody>
+      ${ps.map(([k, p]) => `<tr><td><b>${esc(p.name)}</b></td><td>${p.providers.length}</td><td>${overdueOf(p) ? `<span class="cr-st cr-st--over">${overdueOf(p)}</span>` : 0}</td><td>${soonOf(p)}</td><td>${followOf(p)}</td><td>${pendOf(p)}</td><td><button type="button" class="cr-btn cr-btn--quiet" data-open-p="${k}">Open</button></td></tr>`).join('')}</tbody></table></div>
+      <p class="cr-muted">Opening a practice switches the view to it. Switch back to “All practices” at the top any time.</p>`;
+    const next = pickNext;
+    $$('[data-open-p]', el).forEach(b => b.onclick = () => { crs.scope = b.dataset.openP; drawCrChrome(); crShow(next || 'c-home'); tourEvent('c-scope'); });
+    $('[data-go-company]', el).onclick = () => crShow('c-company');
+  },
+  'c-providers'(el) {
+    const p = P();
+    el.innerHTML = `<div class="cr-head"><p class="cr-serif cr-h1">Providers</p><span><button type="button" class="cr-btn cr-btn--quiet" data-cr-toast="Import a spreadsheet: match your columns once and every provider comes in. Try it in the real app.">Import spreadsheet</button> <button type="button" class="cr-btn" data-cr-toast="Adding a provider opens their form: license, NPI, locations and supervisor.">Add provider</button></span></div>
+      <div class="cr-card cr-flush" data-guide="c-providers-table"><table class="cr-table cr-table--plain"><thead><tr><th>Name</th><th>License</th><th>Expires</th><th>Supervisor</th><th>Locations</th></tr></thead><tbody>
+      ${p.providers.map(pr => `<tr><td><span class="cr-prov">${esc(pr[0])}</span>${/A$|A,|LCSWA|LCMHCA/.test(pr[0]) ? ' ' + crPill('Associate') : ''}</td><td>${esc(pr[3])}</td><td class="${/Dec .*2026/.test(pr[4]) ? 'cr-warn' : ''}">${esc(pr[4])}</td><td>${esc(pr[5])}</td><td>${esc(pr[2].join(', '))}</td></tr>`).join('')}</tbody></table></div>`;
+  },
+  'c-network'(el) {
+    el.innerHTML = `<p class="cr-serif cr-h1">Network status</p>
+      <div class="cr-chips" data-chips data-guide="network-chips">${[['all', 'All', ''], ['in', 'In network', 'in'], ['sup', 'Supervisory billing', 'sup'], ['pend', 'Pending', 'pend'], ['out', 'Out of network', 'out']].map(([f, l, c]) => `<button type="button" class="cr-chip ${c ? 'cr-st cr-st--' + c : ''}" aria-pressed="${f === 'all'}" data-f="${f}">${l}</button>`).join('')}</div>
+      <div style="overflow-x:auto" class="rx-frame"><table class="cr-table" data-grid></table></div><p class="cr-muted">— means no status recorded. Open a provider to change their statuses.</p>`;
+    $$('[data-chips] button', el).forEach(b => b.addEventListener('click', () => setChip(b.dataset.f)));
+    drawGrid();
+  },
+  'c-projects'(el) {
+    const rows = combined() ? Object.values(PRACTICES).flatMap(p => p.projects.map(x => [x, p.name])) : P().projects.map(x => [x, null]);
+    const tab = el.dataset.tab || 'open';
+    const show = rows.filter(([x]) => tab === 'all' || (tab === 'open' ? x[8] !== 'closed' : tab === 'due' ? x[8] === 'over' : x[8] === 'closed'));
+    const fees = show.reduce((n, [x]) => n + x[9], 0);
+    el.innerHTML = `<div class="cr-head"><p class="cr-serif cr-h1">Credentialing projects</p><nav class="cr-tabs" aria-label="Which projects">${[['open', 'Open'], ['due', 'Follow-up due'], ['closed', 'Closed'], ['all', 'All']].map(([k, l]) => `<button type="button" data-tab="${k}" aria-current="${k === tab}">${l}</button>`).join('')}</nav><button type="button" class="cr-btn" data-newproj>New project</button></div>
+      <div class="cr-card cr-flush" style="overflow-x:auto" data-guide="c-projects-table"><table class="cr-table cr-table--plain"><thead><tr><th>Follow-up</th>${combined() ? '<th>Practice</th>' : ''}<th>Provider</th><th>Insurance</th><th>Type of request</th><th>Status</th><th>Assigned</th><th>Fee</th></tr></thead><tbody>
+      ${show.map(([x, pn]) => `<tr><td>${x[8] === 'closed' ? '<span class="cr-muted">closed ' + esc(x[6]) + '</span>' : `${esc(x[7])}<br><span class="cr-st cr-st--${x[8] === 'over' ? 'over' : 'in'}">${x[8] === 'over' ? 'Follow up now' : 'On track'}</span>`}</td>${pn ? `<td>${esc(pn)}</td>` : ''}<td><span class="cr-prov">${esc(x[0])}</span></td><td>${esc(x[1])}${x[10] ? ` <small class="cr-muted">#${esc(x[10])}</small>` : ''}</td><td class="cr-wrap">${esc(x[2])}</td><td><span class="cr-st cr-st--${x[3] === 'Completed' ? 'in' : x[3] === 'Delayed' || x[3].startsWith('Waiting') ? 'over' : 'pend'}">${esc(x[3])}</span></td><td>${esc(x[4])}</td><td>${x[9] ? '$' + x[9].toFixed(2) : '—'}</td></tr>`).join('') || `<tr><td colspan="8" class="cr-muted">Nothing here.</td></tr>`}</tbody>
+      ${fees ? `<tfoot><tr><td colspan="${combined() ? 7 : 6}" style="text-align:right" class="cr-muted">Fees on this list</td><td><b>$${fees.toFixed(2)}</b></td></tr></tfoot>` : ''}</table></div>
+      <div class="cr-card" data-newform hidden style="margin-top:12px"><p class="cr-h2">New project</p><div class="cr-find cr-find--3">
+        <label>Provider<select data-np-prov>${(combined() ? PRACTICES.cg : P()).providers.map(pr => `<option>${esc(pr[0])}</option>`).join('')}</select></label>
+        <label>Insurance<select data-np-pay>${(combined() ? PRACTICES.cg : P()).payers.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
+        <label>Type of request<select data-np-kind><option>Add Provider to Existing Group Contract</option><option>New Group Contract</option><option>Recredentialing</option><option>CAQH Build</option><option>Rate Increase</option></select></label>
+        <button type="button" class="cr-btn" data-np-save>Create project</button></div></div>
+      ${combined() ? '' : `<p class="cr-muted">Follow-ups default to 60 days after the last contact.</p>`}`;
+    $$('[data-tab]', el).forEach(b => b.onclick = () => { el.dataset.tab = b.dataset.tab; CR_DRAW['c-projects'](el); place2(); });
+    $('[data-newproj]', el).onclick = () => { $('[data-newform]', el).hidden = false; };
+    $('[data-np-save]', el).onclick = () => {
+      const tgt = combined() ? PRACTICES.cg : P();
+      tgt.projects.unshift([$('[data-np-prov]', el).value, $('[data-np-pay]', el).value, $('[data-np-kind]', el).value, 'Not Started', crs.as === 'company' ? 'Morgan Ellis' : tgt.owner[0], 'Dec 16', '', 'Feb 14', 'ok', 0, '']);
+      el.dataset.tab = 'open'; CR_DRAW['c-projects'](el);
+    };
+  },
+  'c-fees'(el) {
+    const p = P(), keys = Object.keys(p.fees);
+    el.innerHTML = `<p class="cr-serif cr-h1">Fee calculator</p><p class="cr-muted" style="margin:-6px 0 12px">What the client will likely owe, from your fee schedule and what the benefits check found. Sample rates.</p>
+      <div class="cr-card" data-guide="c-fee-calc"><div class="cr-find cr-find--3" data-cfee>
+        <label>Payer and provider type<select name="sched">${keys.map(k => `<option>${esc(k)}</option>`).join('')}</select></label>
+        <label>Code<select name="cpt"><option value="90837">90837, 60 min therapy</option><option value="90834">90834, 45 min therapy</option><option value="90791">90791, intake</option></select></label>
+        <label>Copay<input name="copay" value="25" inputmode="decimal"></label>
+        <label>Deductible remaining<input name="ded" value="40" inputmode="decimal"></label>
+        <label>Coinsurance (%)<input name="coins" value="20" inputmode="decimal"></label></div>
+        <div class="cr-owes"><span>Client owes for this visit<small data-cfee-how></small></span><b data-cfee-owes></b></div></div>
+      <div class="cr-card" style="margin-top:12px"><p class="cr-h2">Fee schedule</p><table class="cr-table cr-table--plain"><thead><tr><th>Payer · provider type</th><th>90791</th><th>90834</th><th>90837</th></tr></thead><tbody>${keys.map(k => `<tr><td>${esc(k)}</td><td>$${p.fees[k][90791]}</td><td>$${p.fees[k][90834]}</td><td>$${p.fees[k][90837]}</td></tr>`).join('')}</tbody></table></div>`;
+    const f = $('[data-cfee]', el);
+    const run = () => {
+      const v = n => Math.max(0, parseFloat(String(f.querySelector(`[name="${n}"]`).value).replace(/[$,%]/g, '')) || 0);
+      const allowed = p.fees[f.querySelector('[name="sched"]').value][f.querySelector('[name="cpt"]').value];
+      const r = owes({ allowed, type: 'mix', copay: v('copay'), ded: v('ded'), coins: Math.min(100, v('coins')) });
+      $('[data-cfee-owes]', el).textContent = money(r.total);
+      $('[data-cfee-how]', el).textContent = `${money(allowed)} allowed · ${r.how}`;
+    };
+    $$('select, input', f).forEach(x => x.addEventListener('input', run)); run();
+  },
+  'c-payers'(el) {
+    const p = P();
+    el.innerHTML = `<p class="cr-serif cr-h1">Payers and plans</p><p class="cr-muted" style="margin:-6px 0 12px">Break a payer into plans (PPO, HMO, a named product) as finely as you need. A status set on a plan overrides the payer-level status.</p>
+      <div class="cr-card"><div class="cr-find" style="grid-template-columns:minmax(0,1fr) auto"><label class="sg">New payer <input data-newpayer placeholder="e.g. Blue Cross NC" autocomplete="off"></label><button class="cr-btn" data-addpayer>Add payer</button></div></div>
+      <div class="cr-grid2">${p.payers.map(py => `<div class="cr-card"><p class="cr-h2">${esc(py)}</p>${(p.plans[py] || []).length ? `<p>${p.plans[py].map(crPill).join(' ')}</p>` : '<p class="cr-muted">No plans; statuses apply to the whole payer.</p>'}</div>`).join('')}</div>`;
+    $('[data-addpayer]', el).onclick = () => { const v = $('[data-newpayer]', el).value.trim(); if (v && !p.payers.includes(v)) { p.payers.push(v); p.plans[v] = []; p.providers.forEach(pr => pr[1].push('')); CR_DRAW['c-payers'](el); } };
+  },
+  'c-locations'(el) {
+    const p = P();
+    el.innerHTML = `<p class="cr-serif cr-h1">Locations</p><p class="cr-muted" style="margin:-6px 0 12px">Your offices and telehealth. Assign providers here or on each provider's page.</p>
+      <div class="cr-grid2">${p.locs.map(([n, town, tele]) => `<div class="cr-card"><p class="cr-h2">${esc(n)} ${tele ? '<span class="cr-st cr-st--in">Telehealth</span>' : `<small class="cr-muted">${esc(town)}</small>`}</p><p class="cr-chipsline">${p.providers.filter(pr => pr[2].includes(n)).map(pr => crPill(pr[0])).join(' ') || '<span class="cr-muted">No providers here yet.</span>'}</p></div>`).join('')}</div>`;
+  },
+  'c-team'(el) {
+    const p = P();
+    el.innerHTML = `<div class="cr-head"><p class="cr-serif cr-h1">Team</p></div>
+      <div class="cr-card cr-flush" data-guide="c-team-table"><table class="cr-table cr-table--plain"><thead><tr><th>Name</th><th>Role</th><th>Sign-in</th></tr></thead><tbody>${p.team.map(t => `<tr><td>${esc(t[0])}${crs.as === 'practice' && t[0] === p.owner[0] ? ' ' + crPill('You') : ''}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td></tr>`).join('')}</tbody></table></div>
+      <div class="cr-card" style="margin-top:12px"><div class="cr-find cr-find--3"><label>Name <input data-inv-name autocomplete="off"></label><label>Role<select data-inv-role><option>Scheduler</option><option>Credentialer</option><option>Read-only</option><option>Owner</option></select></label><button class="cr-btn" data-invite>Send invite</button></div></div>
+      <p class="cr-muted">${p.team.length} of ${p.tier[0] === 'Group' ? 10 : 'unlimited'} users on the ${p.tier[0]} plan. Invite links work once and expire in 72 hours. Everyone sets up two-step sign-in.</p>`;
+    $('[data-invite]', el).onclick = () => { const n = $('[data-inv-name]', el).value.trim(); if (n) { p.team.push([n, $('[data-inv-role]', el).value, 'Invite sent']); CR_DRAW['c-team'](el); } };
+  },
+  'c-plan'(el) {
+    const p = P();
+    el.innerHTML = `<p class="cr-serif cr-h1">Plan</p><div class="cr-card"><p class="cr-h2">${p.tier[0]} · $${p.tier[1]} a month</p><p class="cr-muted">${p.tier[2]}. You're using ${p.providers.length} of ${p.max} providers.</p>
+      ${crs.as === 'company' ? `<p class="cr-muted" style="margin-top:8px">Billed to ${COMPANY.name} as part of its Credentialing company plan.</p>` : ''}</div>
+      <p class="cr-muted">Payments are handled by Stripe. Card numbers never reach Vici.</p>`;
+  },
+  'c-settings'(el) {
+    el.innerHTML = `<p class="cr-serif cr-h1">Settings</p><div class="cr-card"><div class="cr-find cr-find--3">
+      ${combined() || crs.as === 'company' ? `<label>View that opens when you sign in<select><option>All practices</option>${Object.values(PRACTICES).map(p => `<option>${esc(p.name)}</option>`).join('')}</select></label>` : ''}
+      <label>Follow up after (days since last contact)<input value="60" inputmode="numeric"></label>
+      <label>Reminder emails<select><option>Weekly summary</option><option>Daily</option><option>Off</option></select></label></div></div>`;
+  },
+  'c-company'(el) {
+    const ps = Object.values(PRACTICES), provs = ps.reduce((n, p) => n + p.providers.length, 0);
+    el.innerHTML = `<p class="cr-serif cr-h1">${COMPANY.name}</p>
+      <div class="cr-two"><div class="cr-card"><p class="cr-h2">Client practices (${ps.length})</p><ul class="cr-list">${ps.map(p => `<li><span>${esc(p.name)}<small>${p.providers.length} providers · ${p.tier[0]} plan</small></span></li>`).join('')}</ul>
+        <div class="cr-find" style="grid-template-columns:minmax(0,1fr) auto;margin-top:10px"><label>Add a client practice <input data-newprac placeholder="Practice name" autocomplete="off"></label><button class="cr-btn" data-addprac>Add</button></div>
+        <p class="cr-muted">Each practice's data stays separate. Your staff can work in any of these; the practice's own team sees only their practice.</p></div>
+      <div class="cr-card"><p class="cr-h2">Company staff</p><ul class="cr-list">${COMPANY.staff.map(s => `<li><span>${esc(s[0])}<small>${esc(s[1])}</small></span></li>`).join('')}</ul>
+        <p class="cr-h2" style="margin-top:14px">Plan</p><p class="cr-muted">Credentialing company, $299 a month. The first 150 providers are included, then $1.50 each. You have ${provs}.</p></div></div>`;
+    $('[data-addprac]', el).onclick = () => {
+      const n = $('[data-newprac]', el).value.trim(); if (!n) return;
+      const k = 'p' + Object.keys(PRACTICES).length;
+      PRACTICES[k] = { name: n, tier: ['Group', 79, 'Up to 15 providers, 10 users'], max: 15, payers: ['Aetna'], plans: { Aetna: [] }, locs: [['Telehealth', '', 1]], providers: [], team: [], owner: ['New owner', 'Owner'], due: [], projects: [], fees: { 'Aetna · Master Level': { 90791: 140, 90834: 85, 90837: 118 } } };
+      drawCrChrome(); CR_DRAW['c-company'](el);
+    };
+  },
+};
+function place2() { if (tour && tour.el) { const g = tour.steps[tour.i].g; const el = $(`[data-guide="${g}"]`, current()); if (el) { tour.el = el; place(el); } } }
+$('.cr-main', cr).addEventListener('click', e => { const b = e.target.closest('[data-cr-toast]'); if (b) crToast(b.dataset.crToast); });
+function crToast(msg) {
+  let t = $('[data-crtoast]', cr);
+  if (!t) { t = document.createElement('div'); t.className = 'ba-toast cr-toast'; t.dataset.crtoast = ''; t.setAttribute('role', 'status'); $('.cr-main', cr).append(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(crToast.t); crToast.t = setTimeout(() => { t.hidden = true; }, 3600);
+}
+
+function payerChoices() { const p = P(); return p.payers.flatMap(py => [py, ...(p.plans[py] || []).map(pl => `${py} ${pl}`)]); }
 function drawGrid(filter = 'all') {
-  const head = `<thead><tr><th>Provider</th>${PAYERS.map(p => `<th>${p}</th>`).join('')}</tr></thead>`;
-  const body = PROVIDERS.map(([name, sts]) => {
+  const p = P(), grid = $('[data-grid]', cr); if (!grid) return;
+  const head = `<thead><tr><th>Provider</th>${p.payers.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead>`;
+  const body = p.providers.map(([name, sts]) => {
     const hit = filter === 'all' || sts.some(s => s.split(':')[0] === filter);
-    return `<tr class="${hit ? '' : 'is-dim'}"><td><span class="cr-prov">${name}</span></td>${sts.map(s => `<td>${stHtml(s)}</td>`).join('')}</tr>`;
+    return `<tr class="${hit ? '' : 'is-dim'}"><td><span class="cr-prov">${esc(name)}</span></td>${p.payers.map((_, i) => `<td>${stHtml(sts[i] || '')}</td>`).join('')}</tr>`;
   }).join('');
-  $('[data-grid]', cr).innerHTML = head + '<tbody>' + body + '</tbody>';
+  grid.innerHTML = head + '<tbody>' + body + '</tbody>';
 }
 function setChip(f) {
   $$('[data-chips] button', cr).forEach(x => x.setAttribute('aria-pressed', x.dataset.f === f));
   drawGrid(f);
 }
-$$('[data-chips] button', cr).forEach(b => b.addEventListener('click', () => setChip(b.dataset.f)));
 function lookup() {
+  const p = P();
   const q = $('[data-q]', cr).value.trim().toLowerCase();
-  const loc = $('[data-loc]', cr).value;
-  const pi = PAYERS.findIndex(p => q.length > 1 && p.toLowerCase().includes(q));
+  const loc = $('[data-loc]', cr).value || 'Any location';
+  const pi = p.payers.findIndex(x => q.length > 1 && (q.includes(x.toLowerCase()) || x.toLowerCase().includes(q)));
   const out = $('[data-results]', cr);
-  if (pi < 0) { out.innerHTML = `<li><span>No payer matches “${esc(q)}”. Try Aetna, Blue Cross NC, Cigna or Medicare.</span></li>`; return; }
+  if (pi < 0) { out.innerHTML = `<li><span>No payer matches “${esc(q)}”. Try ${p.payers.map(esc).join(', ')}.</span></li>`; return; }
   const order = ['in', 'sup', 'pend'];
-  const rows = PROVIDERS.filter(p => loc === 'Any location' || p[2] === loc).map(([name, sts, where]) => ({ name, s: sts[pi], where }))
+  const rows = p.providers.filter(x => loc === 'Any location' || x[2].includes(loc)).map(([name, sts, where]) => ({ name, s: sts[pi] || '', where: where.join(', ') }))
     .filter(r => r.s && r.s !== 'ne' && r.s !== 'out')
     .sort((a, b) => order.indexOf(a.s.split(':')[0]) - order.indexOf(b.s.split(':')[0]));
   out.innerHTML = rows.length ? rows.map(r => {
     const [k, who] = r.s.split(':');
-    const note = k === 'sup' ? `<small>Bills under ${who}'s NPI · ${r.where}</small>` : k === 'pend' ? `<small>Not bookable yet · ${r.where}</small>` : `<small>${r.where}</small>`;
-    return `<li><span class="cr-prov">${r.name}</span>${stHtml(r.s)}${note}</li>`;
-  }).join('') : `<li><span>Nobody at ${esc(loc)} takes ${PAYERS[pi]} yet.</span></li>`;
+    const note = k === 'sup' ? `<small>Bills under ${who}'s NPI · ${esc(r.where)}</small>` : k === 'pend' ? `<small>Not bookable yet · ${esc(r.where)}</small>` : `<small>${esc(r.where)}</small>`;
+    return `<li><span class="cr-prov">${esc(r.name)}</span>${stHtml(r.s)}${note}</li>`;
+  }).join('') : `<li><span>Nobody at ${esc(loc)} takes ${esc(p.payers[pi])} yet.</span></li>`;
 }
 $('[data-find]', cr).addEventListener('click', lookup);
 $('[data-loc]', cr).addEventListener('change', lookup);
 function homeFind() {
-  const q = $('[data-home-q]', cr).value.trim();
+  const q = $('[data-home-q]', cr)?.value.trim();
   if (q) $('[data-q]', cr).value = q;
-  show(cr, 'c-lookup'); lookup();
-}
-$('[data-home-find]', cr).addEventListener('click', homeFind);
-
-const DUE = [
-  { when: 'Dec 6', badge: ['over', '10 days overdue'], what: 'Payer directory · UnitedHealthcare', who: 'Kwame Osei, LCMHC-S', every: 90, next: 'Mar 16, 2027' },
-  { when: 'Dec 11', badge: ['over', '5 days overdue'], what: 'License renewal', who: 'Sofia Garcia, LCSWA', every: 0 },
-  { when: 'Dec 13', badge: ['over', '3 days overdue'], what: 'CAQH attestation', who: 'Rebecca Hale, LCSW', every: 120, next: 'Apr 15, 2027' },
-  { when: 'Dec 21', badge: ['pend', 'in 5 days'], what: 'CAQH attestation', who: 'Arjun Patel, LCMHCA', every: 120, next: 'Apr 15, 2027' },
-  { when: 'Dec 25', badge: ['pend', 'in 9 days'], what: 'Payer directory · UnitedHealthcare', who: 'Rebecca Hale, LCSW', every: 90, next: 'Mar 25, 2027' },
-];
-function drawDue() {
-  $('[data-due]', cr).innerHTML = DUE.map((d, i) => `<li class="${d.done ? 'is-done' : ''}"><span>${d.when}<small><span class="cr-st cr-st--${d.badge[0]}">${d.badge[1]}</span></small></span><span>${d.what}<small>${d.who}${d.every ? ' · every ' + d.every + ' days' : ' · one-off'}</small></span>${d.done ? `<span class="cr-ok">${d.every ? 'Done · next ' + d.next : 'Done'}</span>` : `<button class="cr-btn cr-btn--quiet" data-done="${i}">Done</button>`}</li>`).join('');
-  $$('[data-done]', cr).forEach(b => b.addEventListener('click', () => {
-    DUE[+b.dataset.done].done = true; drawDue();
-    $('[data-overdue]', cr).textContent = DUE.filter(d => d.badge[0] === 'over' && !d.done).length;
-  }));
+  crShow('c-lookup');
+  tourEvent('home-find');
 }
 
 /* suggest as you type, as the apps do it: arrows move, Tab or Enter accepts, Esc closes */
@@ -638,7 +903,8 @@ function suggest(input, options, onPick) {
   const close = () => { list.hidden = true; sel = -1; input.setAttribute('aria-expanded', 'false'); };
   const draw = () => {
     const q = input.value.trim().toLowerCase();
-    items = q ? options.filter(o => o.toLowerCase().includes(q) && o.toLowerCase() !== q) : options.slice();
+    const opts = typeof options === 'function' ? options() : options;
+    items = q ? opts.filter(o => o.toLowerCase().includes(q) && o.toLowerCase() !== q) : opts.slice();
     if (!items.length) { close(); return; }
     sel = Math.min(Math.max(sel, 0), items.length - 1);
     list.innerHTML = items.map((o, i) => {
@@ -663,8 +929,7 @@ function suggest(input, options, onPick) {
   });
   list.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); accept([...list.children].indexOf(li)); } });
 }
-suggest($('[data-q]', cr), PAYERS, lookup);
-suggest($('[data-home-q]', cr), PAYERS, homeFind);
+suggest($('[data-q]', cr), payerChoices, lookup);
 suggest(F('provider'), PROVIDERS_BA, addProv);
 suggest(F('ins'), ['Sample-Aetna', 'Sample-BCBS', 'Sample-Cigna', 'Medicare'], () => {});
 
@@ -683,9 +948,10 @@ function entries(app) {
     ...Object.entries(GUIDES).filter(([k]) => !k.startsWith('c-')).map(([k, g]) => ({ label: g.title, kw: g.kw, guide: k, run: () => startGuide([k]) })),
   ];
   return [
-    ...[['Home', 'c-home'], ['Who takes it?', 'c-lookup'], ['Due', 'c-due'], ['Network', 'c-network']].map(([l, go]) => ({ label: l, kind: 'Page', run: () => { show(cr, go); if (go === 'c-lookup') lookup(); } })),
-    ...PAYERS.map(p => ({ label: 'Who takes ' + p + '?', kind: 'Payer', run: () => { $('[data-q]', cr).value = p; show(cr, 'c-lookup'); lookup(); } })),
-    ...PROVIDERS.map(([n]) => ({ label: n, kind: 'Provider', run: () => { show(cr, 'c-network'); setChip('all'); } })),
+    ...$$('.cr-nav', cr).filter(n => !n.hidden).map(n => ({ label: n.textContent.trim(), kind: 'Page', run: () => crShow(n.dataset.go) })),
+    ...(crs.as === 'company' ? [['all', 'All practices'], ...Object.entries(PRACTICES).map(([k, p]) => [k, p.name])].map(([k, l]) => ({ label: 'Switch to ' + l, kind: 'Practice', run: () => setScope(k) })) : []),
+    ...P().payers.map(p => ({ label: 'Who takes ' + p + '?', kind: 'Payer', run: () => { if (combined()) { crs.scope = 'cg'; drawCrChrome(); } $('[data-q]', cr).value = p; crShow('c-lookup'); } })),
+    ...Object.entries(PRACTICES).filter(([k]) => crs.as === 'company' || k === pk()).flatMap(([k, p]) => p.providers.map(([n]) => ({ label: n, kw: p.name, kind: crs.as === 'company' ? 'Provider · ' + p.name : 'Provider', run: () => { crs.scope = k; drawCrChrome(); crShow('c-providers'); } }))),
     ...Object.entries(GUIDES).filter(([k]) => k.startsWith('c-')).map(([k, g]) => ({ label: g.title, kw: g.kw, guide: k, run: () => startGuide([k]) })),
   ];
 }
@@ -724,9 +990,12 @@ document.addEventListener('keydown', e => {
 });
 
 /* ======================= start ======================= */
-drawLeft(); drawLists(); calc(); drawGrid(); lookup(); drawDue(); choose('benefits_check');
-show(ba, 'home'); show(cr, 'c-home');
-showPrompt(ba);
+drawLeft(); drawLists(); calc(); drawCrChrome(); choose('benefits_check');
+show(ba, 'home'); crShow('c-home');
+if (new URLSearchParams(location.search).get('app') === 'cr') {   // Reset demo keeps you on the app you were in
+  history.replaceState(null, '', location.pathname + '#try');
+  pickApp(tabs[1]);
+} else showPrompt(ba);
 
 /* pricing: the switch at the top marks the app you jumped to */
 $$('.price-switch a').forEach(a => a.addEventListener('click', () => {
