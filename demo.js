@@ -78,13 +78,32 @@ let tour = null;
 const spot = document.createElement('div'); spot.className = 'rx-spot'; spot.hidden = true; spot.setAttribute('aria-hidden', 'true');
 const bubble = document.createElement('div'); bubble.className = 'rx-bubble'; bubble.hidden = true; bubble.setAttribute('role', 'dialog'); bubble.setAttribute('aria-live', 'polite');
 demo.append(spot, bubble);
+const tourBtn = $('[data-tour-toggle]');
+function syncTourBtn() {
+  if (!tourBtn) return;
+  tourBtn.textContent = tour ? 'End tour' : 'Take the tour';
+  tourBtn.setAttribute('aria-pressed', tour ? 'true' : 'false');
+}
 function startGuide(keys) {
   const steps = keys.flatMap(k => GUIDES[k].steps);
-  hidePrompt();
-  tour = { steps, i: 0 };
+  hidePrompt(); closePalette();
+  tour = { steps, i: 0, el: null };
+  syncTourBtn();
   drawStep();
 }
-function endGuide() { tour = null; spot.hidden = true; bubble.hidden = true; }
+function endGuide() { tour = null; spot.hidden = true; bubble.hidden = true; syncTourBtn(); }
+function nextStep() {
+  if (!tour) return;
+  if (tour.i >= tour.steps.length - 1) endGuide(); else { tour.i += 1; drawStep(); }
+}
+// the top bar's button: take the whole tour of the app on screen, or end it
+tourBtn?.addEventListener('click', () => { if (tour) endGuide(); else startGuide(TOURS[isBa(current()) ? 'ba' : 'cr']); });
+// clicking the highlighted button does what it says AND moves the tour on, as in the apps
+demo.addEventListener('click', e => {
+  if (!tour || !tour.el || bubble.contains(e.target)) return;
+  const hit = e.target.closest('button, a');
+  if (hit && tour.el.contains(hit)) setTimeout(nextStep, 0);
+}, true);
 function drawStep() {
   if (!tour) return;
   const [screenName, target, text] = tour.steps[tour.i];
@@ -94,15 +113,17 @@ function drawStep() {
   if (screenName === 'c-lookup') lookup();
   const el = $(`[data-guide="${target}"]`, app);
   if (!el) { endGuide(); return; }
+  tour.el = el;
   const main = $('.ba-main, .cr-main', app);
   if (main.contains(el)) {   // bring the target into view inside the app, never by scrolling the page
     const mr = main.getBoundingClientRect(), er = el.getBoundingClientRect();
     if (er.bottom > mr.bottom - 8 || er.top < mr.top) main.scrollTop += er.top - mr.top - 24;
   }
   const n = tour.steps.length, last = tour.i === n - 1;
-  bubble.innerHTML = `<button type="button" class="rx-x" aria-label="Close the guide">×</button><p class="rx-step">Step ${tour.i + 1} of ${n}</p><p class="rx-text">${text}</p><div class="rx-do">${tour.i ? '<button type="button" class="rx-btn rx-btn--quiet" data-b="back">Back</button>' : ''}<button type="button" class="rx-btn ${isBa(app) ? 'rx-btn--ba' : 'rx-btn--cr'}" data-b="next">${last ? 'Done' : 'Next'}</button></div>`;
+  bubble.innerHTML = `<button type="button" class="rx-x" aria-label="Close the tour">×</button><p class="rx-step">Step ${tour.i + 1} of ${n}</p><p class="rx-text">${text}</p><div class="rx-do"><button type="button" class="rx-end" data-b="end">End tour</button>${tour.i ? '<button type="button" class="rx-btn rx-btn--quiet" data-b="back">Back</button>' : ''}<button type="button" class="rx-btn ${isBa(app) ? 'rx-btn--ba' : 'rx-btn--cr'}" data-b="next">${last ? 'Done' : 'Next'}</button></div>`;
   $('.rx-x', bubble).onclick = endGuide;
-  $('[data-b="next"]', bubble).onclick = () => { if (last) endGuide(); else { tour.i += 1; drawStep(); } };
+  $('[data-b="end"]', bubble).onclick = endGuide;
+  $('[data-b="next"]', bubble).onclick = nextStep;
   const back = $('[data-b="back"]', bubble); if (back) back.onclick = () => { tour.i -= 1; drawStep(); };
   spot.hidden = false; bubble.hidden = false;
   place(el);
@@ -128,7 +149,7 @@ function showPrompt(app) {
   const key = isBa(app) ? 'ba' : 'cr';
   if (prompted.has(key)) { prompt.hidden = true; return; }
   prompted.add(key);
-  prompt.innerHTML = `<b>New here? Take the tour</b><p>${isBa(app) ? 'Six stops through Billing Assistant, about a minute.' : 'Four stops through Credentialing, under a minute.'}</p><div><button type="button" class="rx-btn ${isBa(app) ? 'rx-btn--ba' : 'rx-btn--cr'}" data-t="go">Take the tour</button><button type="button" class="rx-btn rx-btn--quiet" data-t="no">No thanks</button></div>`;
+  prompt.innerHTML = `<b>New here? Take the tour</b><p>${isBa(app) ? 'Seven stops through Billing Assistant, about a minute.' : 'Five stops through Credentialing, about a minute.'}</p><div><button type="button" class="rx-btn ${isBa(app) ? 'rx-btn--ba' : 'rx-btn--cr'}" data-t="go">Take the tour</button><button type="button" class="rx-btn rx-btn--quiet" data-t="no">No thanks</button></div>`;
   $('[data-t="go"]', prompt).onclick = () => startGuide(TOURS[key]);
   $('[data-t="no"]', prompt).onclick = hidePrompt;
   prompt.hidden = false;
@@ -170,7 +191,8 @@ function show(app, name) {
 document.addEventListener('click', e => {
   const b = e.target.closest('#app-ba [data-go], #app-cr [data-go]');
   if (!b) return;
-  if (tour && !bubble.contains(e.target)) endGuide();
+  // a click on the step's own target moves the tour on (above); any other screen change ends it
+  if (tour && !bubble.contains(e.target) && !(tour.el && tour.el.contains(b))) endGuide();
   hidePrompt();
   show(appOf(b), b.dataset.go);
   if (b.dataset.go === 'c-lookup') lookup();

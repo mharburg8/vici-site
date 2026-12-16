@@ -312,3 +312,10 @@ button.cr-search:hover { border-color: #d8d1c4; }
 .rx .rx-btn--ba, .rx .ba .rx-btn { background: #047857; color: #fff; }
 .rx .rx-btn--cr, .rx .cr .rx-btn { background: #2f5d50; color: #fff; }
 .rx .rx-btn--quiet { background: #fff; color: #0f172a; }
+/* tour control in the window's top bar: Take the tour / End tour, always there */
+.demo-bar .demo-tour { margin-left: auto; height: 26px; padding: 0 12px; border-radius: 99px; border: 1px solid #cbd5e1; background: #fff; font: 600 12.5px "Figtree", sans-serif; color: #0f172a; cursor: pointer; }
+.demo-bar .demo-tour:hover { border-color: #047857; color: #047857; }
+.demo-bar .demo-tour[aria-pressed="true"] { background: #0f172a; border-color: #0f172a; color: #fff; }
+.demo-bar em { margin-left: 8px; }
+.rx-bubble .rx-do { align-items: center; }
+.rx-bubble .rx-end { margin-right: auto; background: none; border: 0; padding: 0 4px; height: 34px; font: 500 13px "Figtree", sans-serif; color: #475569; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

@@ -14,7 +14,6 @@ Open it locally: `python3 -m http.server 8080` in this folder, then http://local
 | Prices | both pricing sections | Published as the code holds them (Mark, Dec 16): Billing from `vici-platform/app/catalog_seed.py`, Credentialing from `vici-credentialing/app/tiers.py`. The $99 setup fee and all four Credentialing prices are marked PLACEHOLDER in the code. If either changes, update the page too. |
 | Basic plan AI tools | `#pricing` Basic card | Appeal Studio, Escalation Ladder, Payer Call Coach and profit tools aren't built yet; Ask Vici for practices is the next step. The page says "as each launches". |
 | Demo | `#demo`, `demo.js` | Clickable copy of both apps with the apps' own demo data. Update it when screens change. |
-| Legal name in footer | footer | Shows "Vici – Your Billing Assistant LLC"; the BAA in the app says "Vici Practice LLC". Confirm which. |
 | Share image | `share.jpg` | Hero screenshot. Redo it if the hero changes. |
 | Canonical link | `<head>` comment | Uncomment once live on vicipractice.com. |
 | Privacy / Terms | footer | Not linked yet. |
