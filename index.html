@@ -63,8 +63,7 @@
   @media (max-width: 639px) {
     #how:not(.is-live) .mo-pc__visual { height: 64px; padding: 0; display: block; overflow: hidden; margin-top: var(--s-3); }
   }
-  #credentialing .panel { --p-h: 300px; }
-  #tools .panel { --p-h: 260px; }
+  #credentialing .panel, #tools .panel { --p-h: 280px; }
   .price-head { margin-bottom: var(--s-6); }
   .price-head .section-head { margin-bottom: 0; }
   @media (max-width: 639px) { #only .rows p { display: none; } #only .cr-results li:nth-child(n+4) { display: none; } }
@@ -96,8 +95,8 @@
     <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">V</span>Vici</a>
     <nav class="nav__links" aria-label="Main">
       <div class="nav__item"><a class="nav__link" href="#demo">Demo</a></div>
-      <div class="nav__item"><a class="nav__link" href="#credentialing">Credentialing</a></div>
       <div class="nav__item"><a class="nav__link" href="#tools">Billing</a></div>
+      <div class="nav__item"><a class="nav__link" href="#credentialing">Credentialing</a></div>
       <div class="nav__item"><a class="nav__link" href="#pricing">Pricing</a></div>
       <div class="nav__item">
         <a class="nav__link" href="#signin">Sign in <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -139,7 +138,7 @@
             <div class="cr" style="display:block">
               <div class="cr-main" style="padding:20px 22px">
                 <p class="cr-serif cr-h1">Network status</p>
-                <div class="cr-chips" aria-hidden="true"><button aria-pressed="true">All</button><button><span class="cr-st cr-st--in">In network</span></button><button><span class="cr-st cr-st--sup">Supervisory billing</span></button><button><span class="cr-st cr-st--pend">Pending</span></button></div>
+                <div class="cr-chips" aria-hidden="true"><span class="cr-chip" aria-pressed="true">All</span><span class="cr-chip cr-st cr-st--in">In network</span><span class="cr-chip cr-st cr-st--sup">Supervisory billing</span><span class="cr-chip cr-st cr-st--pend">Pending</span></div>
                 <table class="cr-table rx-frame">
                   <thead><tr><th>Provider</th><th>Aetna</th><th>Blue Cross NC</th><th>Cigna</th><th>Medicare</th></tr></thead>
                   <tbody>
@@ -181,7 +180,7 @@
             <nav class="ba-side" aria-label="Billing Assistant menu">
               <div class="ba-brand"><span class="ba-tile" aria-hidden="true">V</span><span><b>Vici</b><small>Billing Assistant</small></span></div>
               <p class="ba-prac">Riverbend Therapy Group</p>
-              <div class="ba-search" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Search or jump<kbd>⌘K</kbd></div>
+              <button type="button" class="ba-search" data-palette data-guide="search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Search or jump<kbd>⌘K</kbd></button>
               <button class="ba-nav" data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
               <button class="ba-nav" data-go="new"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>New request</button>
               <button class="ba-nav" data-go="requests"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>My requests</button>
@@ -195,7 +194,7 @@
                 <p class="ba-h1">Hi Riley, how can we help?</p>
                 <p class="ba-sub">Send us a request and follow every step here.</p>
                 <div class="ba-cards">
-                  <button class="ba-card ba-card--go" data-go="new"><span class="ba-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><b>Start a new request</b><small>Benefits checks, claim problems, questions and more</small></button>
+                  <button class="ba-card ba-card--go" data-go="new" data-guide="new-request-tile"><span class="ba-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><b>Start a new request</b><small>Benefits checks, claim problems, questions and more</small></button>
                   <button class="ba-card" data-go="requests"><span class="ba-ico"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><b>My requests</b><small><span data-open-count>2</span> open</small></button>
                   <button class="ba-card" data-go="plans"><span class="ba-ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span><b><span data-left="bc">6</span> benefit checks, <span data-left="cp">2</span> claim problems</b><small>Left on your Standard plan this month</small></button>
                 </div>
@@ -204,12 +203,13 @@
               <section data-screen="new" aria-label="New request" hidden>
                 <div class="ba-crumbs"><b>1. Choose</b><span>›</span><span>2. Fill in details</span><span>›</span><span>3. Send</span></div>
                 <p class="ba-h1">What do you need help with?</p>
-                <p class="ba-sub">Pick one. We always tell you how a request counts before we start.</p>
-                <div class="ba-grid2">
-                  <button class="ba-card" data-pick="Benefits check" data-unit="bc"><span class="ba-ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Benefits check</b><small>We verify a client's mental health benefits, network status and what they'll owe.</small><span class="ba-count">Counts as 1 benefit check</span></button>
-                  <button class="ba-card" data-pick="Billing or policy question" data-unit="cp"><span class="ba-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></span><b>Billing or policy question</b><small>Ask our team a billing, coding or payer policy question.</small><span class="ba-count">Counts as 1 claim problem</span></button>
-                  <button class="ba-card" data-pick="Consulting time" data-unit="cp"><span class="ba-ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><b>Book consulting time</b><small>A call or screen share with our team on Microsoft Teams.</small><span class="ba-count">Counts as 1 claim problem</span></button>
-                  <button class="ba-card" data-pick="Claim issue" data-unit="cp"><span class="ba-ico"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 12v4M12 18h.01"/></svg></span><b>Claim issue: review, denial or appeal</b><small>Upload claim images or EOB denials to speed up research.</small><span class="ba-count">Counts as 1 claim problem or 1 formal appeal</span></button>
+                <p class="ba-sub">Pick one below, or type a word to search. We always tell you how a request counts before we start.</p>
+                <label class="ba-find"><span class="sr-only">Search request types</span><input data-type-filter placeholder="Try “denial”, “benefits” or “question”" autocomplete="off"></label>
+                <div class="ba-grid2" data-guide="request-types">
+                  <button class="ba-card" data-pick="Benefits check" data-kw="benefits eligibility coverage deductible copay insurance card verify" data-unit="bc"><span class="ba-ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Benefits check</b><small>We verify a client's mental health benefits, network status and what they'll owe.</small><span class="ba-count">Counts as 1 benefit check</span></button>
+                  <button class="ba-card" data-pick="Billing or policy question" data-kw="question billing coding policy payer cpt modifier" data-unit="cp"><span class="ba-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></span><b>Billing or policy question</b><small>Ask our team a billing, coding or payer policy question.</small><span class="ba-count">Counts as 1 claim problem</span></button>
+                  <button class="ba-card" data-pick="Consulting time" data-kw="consulting call screen share teams meeting time" data-unit="cp"><span class="ba-ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><b>Book consulting time</b><small>A call or screen share with our team, right in the portal.</small><span class="ba-count">Counts as 1 claim problem</span></button>
+                  <button class="ba-card" data-pick="Claim issue" data-kw="claim denial denied appeal eob review rejected" data-unit="cp"><span class="ba-ico"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 12v4M12 18h.01"/></svg></span><b>Claim issue: review, denial or appeal</b><small>Upload claim images or EOB denials to speed up research.</small><span class="ba-count">Counts as 1 claim problem or 1 formal appeal</span></button>
                 </div>
               </section>
               <section data-screen="details" aria-label="Request details" hidden>
@@ -227,12 +227,12 @@
               <section data-screen="requests" aria-label="My requests" hidden>
                 <p class="ba-h1">My requests</p>
                 <p class="ba-sub">Click one to see every step.</p>
-                <div class="ba-box" style="margin-top:0"><ul class="ba-rows" data-list="all"></ul></div>
+                <div class="ba-box" style="margin-top:0" data-guide="client-requests"><ul class="ba-rows" data-list="all"></ul></div>
                 <div class="ba-box" data-detail hidden></div>
               </section>
               <section data-screen="plans" aria-label="Plans and packs" hidden>
                 <p class="ba-h1">Plans and packs</p>
-                <div class="ba-box" style="margin-top:8px"><p class="rx-title">What you have left</p>
+                <div class="ba-box" style="margin-top:8px" data-guide="credits-balance"><p class="rx-title">What you have left</p>
                   <div class="ba-left"><div><b data-left="bc">6</b><span>benefit checks</span></div><div><b data-left="cp">2</b><span>claim problems</span></div><div><b data-left="fa">0</b><span>formal appeals</span></div></div>
                   <p class="ba-note">Standard with benefit checks, $149 a month. Plan units reset each month. Pack units last 90 days. Plan units are used first.</p>
                 </div>
@@ -241,7 +241,7 @@
               <section data-screen="fees" aria-label="Fee calculator" hidden>
                 <p class="ba-h1">Fee calculator</p>
                 <p class="ba-sub">Pick the payer and code, enter what the benefit check found, and see what the client will likely owe. Sample rates.</p>
-                <div class="ba-grid2" data-calc>
+                <div class="ba-grid2" data-calc data-guide="fee-calc">
                   <label class="ba-field"><span>Payer</span><select name="payer"><option value="aetna">Sample-Aetna</option><option value="bcbs">Sample-BCBS</option></select></label>
                   <label class="ba-field"><span>Code</span><select name="cpt"><option value="90837">90837, 60 min therapy</option><option value="90834">90834, 45 min therapy</option><option value="90791">90791, intake</option></select></label>
                   <label class="ba-field"><span>Benefit type</span><select name="type"><option value="copay">Copay only</option><option value="ded">Deductible + coinsurance</option><option value="mix" selected>Copay + deductible/coinsurance</option></select></label>
@@ -251,15 +251,20 @@
                 </div>
                 <div class="ba-owes" data-owes-box><span>Client owes for this visit<br><small class="ba-age" data-owes-how>$118.00 allowed</small></span><b data-owes>$0.00</b></div>
               </section>
-              <section data-screen="ask" aria-label="Ask Vici" hidden>
+              <section data-screen="ask" aria-label="Ask Vici" class="ba-askscreen" hidden>
                 <p class="ba-h1">Ask Vici <span class="ba-preview">Coming next</span></p>
                 <p class="ba-sub">Answers come only from Vici's approved library, with the source. Ask about the rule, never a patient.</p>
                 <div class="ba-sugg" data-sugg>
-                  <button data-ask="0">How does a benefits check count?</button>
-                  <button data-ask="1">Do pack units expire?</button>
-                  <button data-ask="2">Can you check Jane D.'s claim?</button>
+                  <button data-ask="How does a benefits check count?">How does a benefits check count?</button>
+                  <button data-ask="Do pack units expire?">Do pack units expire?</button>
+                  <button data-ask="Can you check Jane D.'s claim?">Can you check Jane D.'s claim?</button>
                 </div>
-                <div class="ba-ask" data-chat style="margin-top:14px"></div>
+                <div class="ba-ask ba-chatlog" data-chat aria-live="polite"></div>
+                <form class="ba-chatbar" data-chatform data-guide="chat-bar">
+                  <label class="sr-only" for="ask-in">Ask Vici a question</label>
+                  <input id="ask-in" data-chatin placeholder="Continue the conversation, or ask any question here" autocomplete="off">
+                  <button class="ba-btn" type="submit">Send</button>
+                </form>
               </section>
               <div class="ba-toast" data-toast hidden role="status"></div>
             </div>
@@ -268,7 +273,7 @@
           <div class="cr" id="app-cr" role="tabpanel" aria-labelledby="tab-cr" hidden>
             <nav class="cr-side" aria-label="Credentialing menu">
               <p class="cr-prac cr-serif">Cedar Grove Counseling</p>
-              <div class="cr-search" aria-hidden="true">Search or ask<kbd>⌘K</kbd></div>
+              <button type="button" class="cr-search" data-palette data-guide="c-search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Search or ask<kbd>⌘K</kbd></button>
               <span class="cr-label">Today</span>
               <button class="cr-nav" data-go="c-home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
               <button class="cr-nav" data-go="c-lookup"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Who takes it?</button>
@@ -281,163 +286,37 @@
               <section data-screen="c-home" aria-label="Home">
                 <p class="cr-hello">Hello, Dana</p>
                 <p class="cr-serif cr-h1">Cedar Grove Counseling</p>
-                <div class="cr-card"><p style="font-weight:600;margin-bottom:10px">Client has insurance… who can see them?</p>
-                  <div class="cr-find" style="grid-template-columns:minmax(0,1fr) auto"><input aria-label="Client's insurance" data-home-q placeholder="Type the client's insurance, e.g. Aetna or PPO"><button class="cr-btn" data-home-find>Find providers</button></div></div>
+                <div class="cr-card" data-guide="home-find"><p style="font-weight:600;margin-bottom:10px">Client has insurance… who can see them?</p>
+                  <div class="cr-find" style="grid-template-columns:minmax(0,1fr) auto"><span class="sg"><input aria-label="Client's insurance" data-home-q data-suggest="payers" placeholder="Type the client's insurance, e.g. Aetna or PPO" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"></span><button class="cr-btn" data-home-find>Find providers</button></div></div>
                 <div class="cr-stats"><div><b>8</b><span>active providers</span></div><div><b class="is-attn" data-overdue>3</b><span>overdue</span></div><div><b class="is-attn">6</b><span>due in 30 days</span></div><div><b class="is-attn">3</b><span>follow-ups this week</span></div></div>
               </section>
               <section data-screen="c-lookup" aria-label="Who takes it" hidden>
                 <p class="cr-serif cr-h1">Who can see this client?</p>
-                <div class="cr-card"><div class="cr-find">
-                  <label>Insurance<input data-q value="Aetna" list="payers"></label>
+                <div class="cr-card" data-guide="lookup-form"><div class="cr-find">
+                  <label class="sg">Insurance<input data-q value="Aetna" data-suggest="payers" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"></label>
                   <label>Location<select data-loc><option>Any location</option><option>Cary</option><option>Durham</option></select></label>
                   <button class="cr-btn" data-find>Find</button></div>
-                  <datalist id="payers"><option value="Aetna"><option value="Blue Cross NC"><option value="Cigna"><option value="Medicare"></datalist>
                 </div>
-                <div class="cr-card" style="margin-top:12px"><ul class="cr-results" data-results></ul></div>
+                <div class="cr-card" style="margin-top:12px" data-guide="lookup-results"><ul class="cr-results" data-results></ul></div>
               </section>
               <section data-screen="c-network" aria-label="Network status" hidden>
                 <p class="cr-serif cr-h1">Network status</p>
-                <div class="cr-chips" data-chips>
-                  <button aria-pressed="true" data-f="all">All</button>
-                  <button aria-pressed="false" data-f="in"><span class="cr-st cr-st--in">In network</span></button>
-                  <button aria-pressed="false" data-f="sup"><span class="cr-st cr-st--sup">Supervisory billing</span></button>
-                  <button aria-pressed="false" data-f="pend"><span class="cr-st cr-st--pend">Pending</span></button>
+                <div class="cr-chips" data-chips data-guide="network-chips">
+                  <button type="button" class="cr-chip" aria-pressed="true" data-f="all">All</button>
+                  <button type="button" class="cr-chip cr-st cr-st--in" aria-pressed="false" data-f="in">In network</button>
+                  <button type="button" class="cr-chip cr-st cr-st--sup" aria-pressed="false" data-f="sup">Supervisory billing</button>
+                  <button type="button" class="cr-chip cr-st cr-st--pend" aria-pressed="false" data-f="pend">Pending</button>
+                  <button type="button" class="cr-chip cr-st cr-st--out" aria-pressed="false" data-f="out">Out of network</button>
                 </div>
                 <div style="overflow-x:auto" class="rx-frame"><table class="cr-table" data-grid></table></div>
               </section>
               <section data-screen="c-due" aria-label="Renewals and attestations" hidden>
                 <p class="cr-serif cr-h1">Renewals and attestations</p>
-                <div class="cr-card"><ul class="cr-due" data-due></ul></div>
+                <div class="cr-card" data-guide="due-list"><ul class="cr-due" data-due></ul></div>
               </section>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- LETTERS-ASSEMBLE: the mission statement. Placeholder wording for Mark and Vic to edit. -->
-  <section class="section" id="about" data-moment="letters-assemble" aria-labelledby="about-h">
-    <div class="wrap">
-      <h2 class="mo-la__type" id="about-h">Built by Vic</h2>
-      <p class="mo-la__sub">Victoria Benson's team runs full-service billing, benefits checks and credentialing for more than 180 mental health providers. Vici turns that work into two apps, so practices get more for every dollar they spend on billing and can see exactly what that dollar paid for.</p>
-      <ul class="rows about-rows">
-        <li><span class="rows__name">Providers served today</span><span class="rows__value">180+</span></li>
-        <li><span class="rows__name">Work done by Vic's team</span><span class="rows__value">Billing, benefits, claims, credentialing</span></li>
-        <li><span class="rows__name">Apps</span><span class="rows__value">Billing Assistant, Credentialing</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- FEATURES-2X2: Vici Credentialing -->
-  <section class="section g2" id="credentialing" aria-labelledby="cred-h">
-    <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="cred-h">Vici Credentialing. <span class="muted">Every provider, payer and renewal in one place.</span></h2>
-        </div>
-        <div class="grid">
-          <article class="card card--row card--open span-6">
-            <h3>Renewals marked done in one click</h3>
-            <p>CAQH every 120 days, payer directories every 90, licenses, DEA and malpractice. Done sets the next date.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:40px;--ay-sm:20px">
-              <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's due list: a payer directory attestation 10 days overdue, a license renewal 5 days overdue and a CAQH attestation in 5 days, each with a Done button">
-                <div class="mini"><ul class="cr-due">
-                  <li><span>Dec 6<small><span class="cr-st cr-st--over">10 days overdue</span></small></span><span>Payer directory · UnitedHealthcare<small>Kwame Osei, LCMHC-S · every 90 days</small></span><button class="cr-btn cr-btn--quiet" tabindex="-1">Done</button></li>
-                  <li><span>Dec 11<small><span class="cr-st cr-st--over">5 days overdue</span></small></span><span>License renewal<small>Sofia Garcia, LCSWA</small></span><button class="cr-btn cr-btn--quiet" tabindex="-1">Done</button></li>
-                  <li><span>Dec 21<small><span class="cr-st cr-st--pend">in 5 days</span></small></span><span>CAQH attestation<small>Arjun Patel, LCMHCA · every 120 days</small></span><button class="cr-btn cr-btn--quiet" tabindex="-1">Done</button></li>
-                </ul></div>
-              </div>
-            </div></div></div>
-          </article>
-          <article class="card card--row card--open span-6">
-            <h3>Credentialing projects with follow-ups</h3>
-            <p>Each application per provider and payer: submitted date, last contact, fee and the next follow-up.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:40px;--ay-sm:20px">
-              <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="A credentialing project for Linh Nguyen with Cigna: pending, submitted Oct 2, last contact Dec 9, follow-up due Dec 19">
-                <div class="mini"><p class="rx-title cr-serif" style="font-size:18px">Linh Nguyen, LCMHC · Cigna</p>
-                  <ul class="cr-results"><li><span>Status</span><span class="cr-st cr-st--pend">Pending</span></li><li><span>Submitted</span><span>Oct 2, 2026</span></li><li><span>Last contact</span><span>Dec 9, called the payer</span></li><li><span>Next follow-up</span><span class="cr-st cr-st--over">Dec 19</span></li></ul></div>
-              </div>
-            </div></div></div>
-          </article>
-        </div>
-      </div>
-      <div class="grid">
-        <article class="card card--row card--open span-6">
-          <h3>Spreadsheet import with your headers</h3>
-          <p>Bring providers from Excel or CSV. Keep your column names or match them to Vici's fields.</p>
-          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:40px;--ay-sm:20px">
-            <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's import screen matching spreadsheet columns to Vici fields: Clinician to Provider name, Lic # to License number, Lic Exp to License expiry, NPI to NPI">
-              <div class="mini"><p class="rx-title">Match your columns</p>
-                <div class="map-row"><code>Clinician</code><span>→</span><span>Provider name</span></div>
-                <div class="map-row"><code>Lic #</code><span>→</span><span>License number</span></div>
-                <div class="map-row"><code>Lic Exp</code><span>→</span><span>License expiry</span></div>
-                <div class="map-row"><code>NPI</code><span>→</span><span>NPI</span></div>
-                <div class="map-row"><code>CAQH ID</code><span>→</span><span>CAQH ID</span></div></div>
-            </div>
-          </div></div></div>
-        </article>
-        <article class="card card--row card--open span-6">
-          <h3>Prompts when eligibility changes</h3>
-          <p>When an associate gets a full license, Vici reminds you to credential them directly and end supervisory billing.</p>
-          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:40px;--ay-sm:20px">
-            <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="An eligibility prompt: Sofia Garcia is now an LCSW, with steps to start credentialing with Cigna and Aetna and end supervisory billing under Hale">
-              <div class="mini"><p class="rx-title cr-serif" style="font-size:18px">Sofia Garcia is now an LCSW</p>
-                <ul class="cr-results"><li><span>Start credentialing with Cigna</span><span class="cr-st cr-st--pend">Project added</span></li><li><span>Start credentialing with Aetna</span><span class="cr-st cr-st--pend">Project added</span></li><li><span>End supervisory billing under Hale</span><span class="cr-st cr-st--sup">When contracts start</span></li></ul></div>
-            </div>
-          </div></div></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICING: Vici Credentialing, as vici-credentialing app/tiers.py holds it -->
-  <section class="section" id="cred-pricing" style="--hm: 2" aria-labelledby="cred-pricing-h">
-    <div class="wrap">
-      <div>
-        <div class="grid grid--top price-head">
-          <div class="section-head span-6">
-            <h2 id="cred-pricing-h">Vici Credentialing pricing. <span class="muted">Priced by active providers.</span></h2>
-            <p>Every plan includes network status, renewal reminders and the upcoming-due dashboard.</p>
-          </div>
-          <div class="span-6 start-7">
-            <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's Plan screen: the Group plan with 8 of 15 active providers and 4 of 10 users">
-              <div class="mini"><p class="rx-title cr-serif" style="font-size:18px">Your plan: Group</p>
-                <ul class="cr-results"><li><span>Active providers</span><span>8 of 15</span></li><li><span>Users</span><span>4 of 10</span></li></ul></div>
-            </div>
-          </div>
-        </div>
-        <div class="grid">
-          <article class="card card--plan span-3">
-            <h3>Solo</h3>
-            <p class="price"><span class="t-stat">$29</span><span class="per">/ month</span></p>
-            <p class="plan-meta">1 provider · 2 users</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Solo%20plan">Choose this plan</a>
-            <div class="plan-lines"><p>For a solo provider tracking their own panels and renewals.</p></div>
-          </article>
-          <article class="card card--plan span-3 is-featured">
-            <h3>Group</h3>
-            <p class="price"><span class="t-stat">$79</span><span class="per">/ month</span></p>
-            <p class="plan-meta">Up to 15 providers · 10 users</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Group%20plan">Choose this plan</a>
-            <div class="plan-lines"><p>Adds the front-desk lookup, locations, supervisory billing, team roles and spreadsheet import.</p></div>
-          </article>
-          <article class="card card--plan span-3">
-            <h3>Practice</h3>
-            <p class="price"><span class="t-stat">$149</span><span class="per">/ month</span></p>
-            <p class="plan-meta">Up to 50 providers · unlimited users</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Practice%20plan">Choose this plan</a>
-            <div class="plan-lines"><p>Adds credentialing projects with follow-ups and custom fields.</p></div>
-          </article>
-          <article class="card card--plan span-3">
-            <h3>Credentialing company</h3>
-            <p class="price"><span class="t-stat">$299</span><span class="per">/ month</span></p>
-            <p class="plan-meta">150 providers included · $1.50 each after</p>
-            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Credentialing%20company%20plan">Choose this plan</a>
-            <div class="plan-lines"><p>Adds every client practice in one login and an attestation log for billing.</p></div>
-          </article>
-        </div>
-        <p class="price-foot"><a class="link" href="#demo">Try the app before you choose</a></p>
       </div>
     </div>
   </section>
@@ -484,34 +363,33 @@
     </div>
   </section>
 
-  <!-- BENTO: Billing Assistant tools, the fee calculator and Ask Vici running on their own (demo.js) -->
-  <section class="section g2" id="tools" aria-labelledby="tools-h">
+  <!-- FEATURES (four up): Billing Assistant tools; the fee calculator and Ask Vici run on their own (demo.js) -->
+  <section class="section" id="tools" aria-labelledby="tools-h">
     <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="tools-h">Billing Assistant tools. <span class="muted">In every plan.</span></h2>
-          <p><a class="link" href="#pricing">See Billing Assistant pricing</a></p>
-        </div>
-        <div class="grid">
-          <article class="card card--row card--open span-6">
+      <div class="section-head">
+        <h2 id="tools-h">Billing Assistant tools. <span class="muted">In every plan.</span></h2>
+        <p><a class="link" href="#pricing">See Billing Assistant pricing</a></p>
+      </div>
+      <div class="grid">
+          <article class="card card--row card--open span-3">
             <h3>Fee calculator for client costs</h3>
-            <p>Payer, provider type and code in; what the client owes out, by your fee schedule and Vic's rules.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:24px;--ay-sm:16px">
-              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="The fee calculator working through a 90837 visit on Sample-Aetna: $118 allowed, $25 copay, $40 deductible left, 20% coinsurance; the client owes $75.60">
+            <p>What the client owes, from your fee schedule and the benefit check.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
+              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="The fee calculator working through a 90837 visit on Sample-Aetna: $118 allowed, $25 copay, $40 toward the deductible, 20% coinsurance; the client owes $75.60">
                 <div class="mini" data-live-calc>
                   <div class="ba-sumline"><span>Sample-Aetna · 90837</span><b>$118.00</b></div>
                   <div class="ba-sumline"><span>Copay</span><b data-lc="copay">$25.00</b></div>
                   <div class="ba-sumline"><span>Toward deductible</span><b data-lc="ded">$40.00</b></div>
-                  <div class="ba-sumline"><span>Coinsurance 20% of the rest</span><b data-lc="coins">$10.60</b></div>
+                  <div class="ba-sumline"><span>Coinsurance 20%</span><b data-lc="coins">$10.60</b></div>
                   <div class="ba-owes live-owes" data-lc-box><span>Client owes</span><b data-lc="owes">$75.60</b></div>
                 </div>
               </div>
             </div></div></div>
           </article>
-          <article class="card card--row card--open span-6">
+          <article class="card card--row card--open span-3">
             <h3>Ask Vici, with sources</h3>
-            <p>Answers only from Vici's approved library, with the article named. Coming next for practices.</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:24px;--ay-sm:16px">
+            <p>Answers only from Vici's approved library, with the article named. Coming next.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
               <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="Ask Vici answering 'Do pack units expire?': pack units last 90 days and plan units are used first, with its source, Plans and packs">
                 <div class="mini ba-ask" data-live-ask>
                   <p class="ba-q">Do pack units expire?</p>
@@ -520,43 +398,148 @@
               </div>
             </div></div></div>
           </article>
-        </div>
-      </div>
-      <div class="grid">
-        <article class="card card--row card--open span-6">
-          <h3>Insurance card photo for benefits checks</h3>
-          <p>A photo of the card is enough to start a benefits check. It stays inside the portal.</p>
-          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:24px;--ay-sm:16px">
-            <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A benefits check request with an insurance card photo attached, front and back">
-              <div class="mini"><p class="rx-title">Benefits check <span class="ba-chip ba-chip--new">New</span></p>
-                <div class="ba-grid2"><div class="ba-card" style="aspect-ratio:1.6;place-content:center;text-align:center"><b>Card front</b><small>Photo added</small></div><div class="ba-card" style="aspect-ratio:1.6;place-content:center;text-align:center"><b>Card back</b><small>Photo added</small></div></div>
-                <p class="ba-note">Counts as 1 benefit check · encrypted</p></div>
-            </div>
-          </div></div></div>
-        </article>
-        <article class="card card--row card--open span-6">
-          <h3>Consulting time on Microsoft Teams</h3>
-          <p>Book a call or screen share with Vic's team from the portal. Longer calls count as more.</p>
-          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:24px;--ay-sm:16px">
-            <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A booked 30-minute Microsoft Teams screen share with Vici's claims team, counting as 1 claim problem">
-              <div class="mini"><p class="rx-title" style="display:flex;align-items:center;gap:10px"><img src="assets/icons/teams.svg" alt="Microsoft Teams" width="28" height="26" loading="lazy">Screen share booked</p>
-                <div class="ba-sumline"><span>With</span><b>Vici claims team</b></div>
-                <div class="ba-sumline"><span>Length</span><b>30 minutes</b></div>
-                <div class="ba-sumline"><span>Counts as</span><b>1 claim problem</b></div></div>
-            </div>
-          </div></div></div>
-        </article>
+          <article class="card card--row card--open span-3">
+            <h3>Insurance card photos read for you</h3>
+            <p>Add the front and back; Vici fills in the details for you to check.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
+              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A benefits check with insurance card photos added; the member ID and group number are filled in for checking">
+                <div class="mini"><p class="rx-title">Insurance card <span class="ba-chip ba-chip--done">Read</span></p>
+                  <div class="ba-grid2"><div class="ba-card ba-cardimg"><small>Front</small></div><div class="ba-card ba-cardimg"><small>Back</small></div></div>
+                  <div class="ba-sumline"><span>Payer</span><b>Aetna</b></div>
+                  <div class="ba-sumline"><span>Member ID</span><b>Check ✓</b></div></div>
+              </div>
+            </div></div></div>
+          </article>
+          <article class="card card--row card--open span-3">
+            <h3>Screen share inside the portal</h3>
+            <p>Approve, pick a screen, and Vic's team can only look. The red bar stops it any time.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
+              <div class="ui rx rx-frame ba" style="display:block" role="img" aria-label="A client's screen share in the portal: a red bar showing Vici is viewing your screen for 4 minutes, with a Stop sharing button">
+                <div class="mini"><div class="ba-redbar"><span><b>Vici is viewing your screen</b><small>View only · 4:12</small></span><span class="ba-stop">Stop sharing</span></div>
+                  <div class="ba-sumline"><span>Request</span><b>Claim issue #1046</b></div>
+                  <div class="ba-sumline"><span>Voice</span><b>Optional</b></div>
+                  <div class="ba-sumline"><span>Needs</span><b>Signed BAA</b></div></div>
+              </div>
+            </div></div></div>
+          </article>
       </div>
     </div>
   </section>
 
-  <!-- PRICING: Billing Assistant, every price as vici-platform catalog_seed.py holds it -->
-  <section class="section" id="pricing" style="--hm: 2" aria-labelledby="pricing-h">
+  <!-- LETTERS-ASSEMBLE: the mission statement. Placeholder wording for Mark and Vic to edit. -->
+  <section class="section" id="about" data-moment="letters-assemble" aria-labelledby="about-h">
     <div class="wrap">
-      <div>
+      <h2 class="mo-la__type" id="about-h">Built by Vic</h2>
+      <p class="mo-la__sub">Victoria Benson's team runs full-service billing, benefits checks and credentialing for more than 180 mental health providers. Vici turns that work into two apps, so practices get more for every dollar they spend on billing and can see exactly what that dollar paid for.</p>
+      <ul class="rows about-rows">
+        <li><span class="rows__name">Providers served today</span><span class="rows__value">180+</span></li>
+        <li><span class="rows__name">Work done by Vic's team</span><span class="rows__value">Billing, benefits, claims, credentialing</span></li>
+        <li><span class="rows__name">Apps</span><span class="rows__value">Billing Assistant, Credentialing</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FEATURES (four up): Vici Credentialing -->
+  <section class="section" id="credentialing" aria-labelledby="cred-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="cred-h">Vici Credentialing. <span class="muted">Every provider, payer and renewal in one place.</span></h2>
+        <p><a class="link" href="#pricing-cred">See Credentialing pricing</a></p>
+      </div>
+      <div class="grid">
+          <article class="card card--row card--open span-3">
+            <h3>Renewals marked done in one click</h3>
+            <p>CAQH every 120 days, payer directories every 90, licenses, DEA and malpractice. Done sets the next date.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
+              <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's due list: a payer directory attestation 10 days overdue, a license renewal 5 days overdue and a CAQH attestation in 5 days, each with a Done button">
+                <div class="mini"><ul class="cr-due">
+                  <li><span>Dec 6<small><span class="cr-st cr-st--over">10 days overdue</span></small></span><span>Payer directory · UnitedHealthcare<small>Kwame Osei, LCMHC-S · every 90 days</small></span><button class="cr-btn cr-btn--quiet" tabindex="-1">Done</button></li>
+                  <li><span>Dec 11<small><span class="cr-st cr-st--over">5 days overdue</span></small></span><span>License renewal<small>Sofia Garcia, LCSWA</small></span><button class="cr-btn cr-btn--quiet" tabindex="-1">Done</button></li>
+                  <li><span>Dec 21<small><span class="cr-st cr-st--pend">in 5 days</span></small></span><span>CAQH attestation<small>Arjun Patel, LCMHCA · every 120 days</small></span><button class="cr-btn cr-btn--quiet" tabindex="-1">Done</button></li>
+                </ul></div>
+              </div>
+            </div></div></div>
+          </article>
+          <article class="card card--row card--open span-3">
+            <h3>Credentialing projects with follow-ups</h3>
+            <p>Each application per provider and payer: submitted date, last contact, fee and the next follow-up.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
+              <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="A credentialing project for Linh Nguyen with Cigna: pending, submitted Oct 2, last contact Dec 9, follow-up due Dec 19">
+                <div class="mini"><p class="rx-title cr-serif" style="font-size:18px">Linh Nguyen, LCMHC · Cigna</p>
+                  <ul class="cr-results"><li><span>Status</span><span class="cr-st cr-st--pend">Pending</span></li><li><span>Submitted</span><span>Oct 2, 2026</span></li><li><span>Last contact</span><span>Dec 9, called the payer</span></li><li><span>Next follow-up</span><span class="cr-st cr-st--over">Dec 19</span></li></ul></div>
+              </div>
+            </div></div></div>
+          </article>
+          <article class="card card--row card--open span-3">
+            <h3>Spreadsheet import with your headers</h3>
+            <p>Bring providers from Excel or CSV. Keep your column names or match them to Vici's fields.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
+              <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's import screen matching spreadsheet columns to Vici fields: Clinician to Provider name, Lic # to License number, Lic Exp to License expiry, NPI to NPI">
+              <div class="mini"><p class="rx-title">Match your columns</p>
+                <div class="map-row"><code>Clinician</code><span>→</span><span>Provider name</span></div>
+                <div class="map-row"><code>Lic #</code><span>→</span><span>License number</span></div>
+                <div class="map-row"><code>Lic Exp</code><span>→</span><span>License expiry</span></div>
+                <div class="map-row"><code>NPI</code><span>→</span><span>NPI</span></div>
+                <div class="map-row"><code>CAQH ID</code><span>→</span><span>CAQH ID</span></div></div>
+            </div>
+            </div></div></div>
+          </article>
+          <article class="card card--row card--open span-3">
+            <h3>Prompts when eligibility changes</h3>
+            <p>When an associate gets a full license, Vici reminds you to credential them directly and end supervisory billing.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:280px;--ax:max(16px, 50% - 140px);--ay:20px;--ay-sm:16px">
+              <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="An eligibility prompt: Sofia Garcia is now an LCSW, with steps to start credentialing with Cigna and Aetna and end supervisory billing under Hale">
+              <div class="mini"><p class="rx-title cr-serif" style="font-size:18px">Sofia Garcia is now an LCSW</p>
+                <ul class="cr-results"><li><span>Start credentialing with Cigna</span><span class="cr-st cr-st--pend">Project added</span></li><li><span>Start credentialing with Aetna</span><span class="cr-st cr-st--pend">Project added</span></li><li><span>End supervisory billing under Hale</span><span class="cr-st cr-st--sup">When contracts start</span></li></ul></div>
+            </div>
+            </div></div></div>
+          </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONLY IN VICI: what the competitors' public material does not show (vici-credentialing notes, Nov 6 and Dec 15) -->
+  <section class="section ground-surface" id="only" aria-labelledby="only-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="only-h">What you get only with Vici</h2></div>
+      <div class="grid grid--top">
+        <ul class="rows span-6">
+          <li><span class="rows__name">A lookup for the front desk</span><p>"Client has Blue Cross HMO in Cary: who can see them?" answered by payer, plan and location.</p></li>
+          <li><span class="rows__name">Supervisory billing tracked</span><p>Which associates bill which payer, under which supervisor, shown in every lookup.</p></li>
+          <li><span class="rows__name">Status down to the plan</span><p>A payer split into PPO, HMO and products, as fine as your practice needs.</p></li>
+          <li><span class="rows__name">One login for credentialing companies</span><p>Every client practice in one workspace, with an attestation log you can bill from.</p></li>
+          <li><span class="rows__name">No Social Security numbers stored</span><p>Credentialing keeps no SSNs at all.</p></li>
+        </ul>
+        <div class="shot span-6 start-7">
+          <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's lookup for Blue Cross NC at Cary: Rebecca Hale, Kwame Osei and Erin Moore in network, Sofia Garcia billing under Hale, Tanya Brooks pending">
+            <div class="cr-main" style="padding:20px">
+              <p class="cr-serif cr-h1" style="font-size:22px">Who can see this client?</p>
+              <div class="cr-card" style="padding:12px 14px;margin-bottom:12px"><span style="font-weight:500">Blue Cross NC</span> · <span class="cr-hello">Cary</span></div>
+              <div class="cr-card"><ul class="cr-results">
+                <li><span class="cr-prov">Rebecca Hale, LCSW</span><span class="cr-st cr-st--in">In network</span></li>
+                <li><span class="cr-prov">Kwame Osei, LCMHC-S</span><span class="cr-st cr-st--in">In network</span></li>
+                <li><span class="cr-prov">Erin Moore, LMFT</span><span class="cr-st cr-st--in">In network</span></li>
+                <li><span class="cr-prov">Sofia Garcia, LCSWA</span><span class="cr-st cr-st--sup">Supervisory · Hale</span><small>Bills under Rebecca Hale's NPI</small></li>
+                <li><span class="cr-prov">Tanya Brooks, PMHNP-BC</span><span class="cr-st cr-st--pend">Pending</span><small>Not bookable yet</small></li>
+              </ul></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING: both apps, every price as the code holds it (vici-platform catalog_seed.py, vici-credentialing tiers.py) -->
+  <section class="section g2" id="pricing" aria-labelledby="pricing-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="price-top">
+          <h2 id="pricing-h">Pricing</h2>
+          <nav class="price-switch" aria-label="Jump to an app's prices"><a href="#pricing-billing" aria-current="true">Billing Assistant</a><a href="#pricing-cred">Credentialing</a></nav>
+        </div>
         <div class="grid grid--top price-head">
           <div class="section-head span-6">
-            <h2 id="pricing-h">Billing Assistant pricing. <span class="muted">No limit on providers.</span></h2>
+            <h3 class="price-h" id="pricing-billing">Billing Assistant <span class="muted">No limit on providers</span></h3>
             <p>A year upfront gets one month free and no setup fee.</p>
           </div>
           <div class="span-6 start-7">
@@ -597,36 +580,50 @@
           </article>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ONLY IN VICI: what the competitors' public material does not show (vici-credentialing notes, Nov 6 and Dec 15) -->
-  <section class="section ground-surface" id="only" aria-labelledby="only-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="only-h">What you get only with Vici</h2></div>
-      <div class="grid grid--top">
-        <ul class="rows span-6">
-          <li><span class="rows__name">A lookup for the front desk</span><p>"Client has Blue Cross HMO in Cary: who can see them?" answered by payer, plan and location.</p></li>
-          <li><span class="rows__name">Supervisory billing tracked</span><p>Which associates bill which payer, under which supervisor, shown in every lookup.</p></li>
-          <li><span class="rows__name">Status down to the plan</span><p>A payer split into PPO, HMO and products, as fine as your practice needs.</p></li>
-          <li><span class="rows__name">One login for credentialing companies</span><p>Every client practice in one workspace, with an attestation log you can bill from.</p></li>
-          <li><span class="rows__name">No Social Security numbers stored</span><p>Credentialing keeps no SSNs at all.</p></li>
-        </ul>
-        <div class="shot span-6 start-7">
-          <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's lookup for Blue Cross NC at Cary: Rebecca Hale, Kwame Osei and Erin Moore in network, Sofia Garcia billing under Hale, Tanya Brooks pending">
-            <div class="cr-main" style="padding:20px">
-              <p class="cr-serif cr-h1" style="font-size:22px">Who can see this client?</p>
-              <div class="cr-card" style="padding:12px 14px;margin-bottom:12px"><span style="font-weight:500">Blue Cross NC</span> · <span class="cr-hello">Cary</span></div>
-              <div class="cr-card"><ul class="cr-results">
-                <li><span class="cr-prov">Rebecca Hale, LCSW</span><span class="cr-st cr-st--in">In network</span></li>
-                <li><span class="cr-prov">Kwame Osei, LCMHC-S</span><span class="cr-st cr-st--in">In network</span></li>
-                <li><span class="cr-prov">Erin Moore, LMFT</span><span class="cr-st cr-st--in">In network</span></li>
-                <li><span class="cr-prov">Sofia Garcia, LCSWA</span><span class="cr-st cr-st--sup">Supervisory · Hale</span><small>Bills under Rebecca Hale's NPI</small></li>
-                <li><span class="cr-prov">Tanya Brooks, PMHNP-BC</span><span class="cr-st cr-st--pend">Pending</span><small>Not bookable yet</small></li>
-              </ul></div>
+      <div>
+        <div class="grid grid--top price-head">
+          <div class="section-head span-6">
+            <h3 class="price-h" id="pricing-cred">Credentialing <span class="muted">Priced by active providers</span></h3>
+            <p>Every plan includes network status, renewal reminders and the upcoming-due dashboard.</p>
+          </div>
+          <div class="span-6 start-7">
+            <div class="ui rx rx-frame cr" style="display:block" role="img" aria-label="Credentialing's Plan screen: the Group plan with 8 of 15 active providers and 4 of 10 users">
+              <div class="mini"><p class="rx-title cr-serif" style="font-size:18px">Your plan: Group</p>
+                <ul class="cr-results"><li><span>Active providers</span><span>8 of 15</span></li><li><span>Users</span><span>4 of 10</span></li></ul></div>
             </div>
           </div>
         </div>
+        <div class="grid">
+          <article class="card card--plan span-3">
+            <h3>Solo</h3>
+            <p class="price"><span class="t-stat">$29</span><span class="per">/ month</span></p>
+            <p class="plan-meta">1 provider · 2 users</p>
+            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Solo%20plan">Choose this plan</a>
+            <div class="plan-lines"><p>For a solo provider tracking their own panels and renewals.</p></div>
+          </article>
+          <article class="card card--plan span-3 is-featured">
+            <h3>Group</h3>
+            <p class="price"><span class="t-stat">$79</span><span class="per">/ month</span></p>
+            <p class="plan-meta">Up to 15 providers · 10 users</p>
+            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Group%20plan">Choose this plan</a>
+            <div class="plan-lines"><p>Adds the front-desk lookup, locations, supervisory billing, team roles and spreadsheet import.</p></div>
+          </article>
+          <article class="card card--plan span-3">
+            <h3>Practice</h3>
+            <p class="price"><span class="t-stat">$149</span><span class="per">/ month</span></p>
+            <p class="plan-meta">Up to 50 providers · unlimited users</p>
+            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Practice%20plan">Choose this plan</a>
+            <div class="plan-lines"><p>Adds credentialing projects with follow-ups and custom fields.</p></div>
+          </article>
+          <article class="card card--plan span-3">
+            <h3>Credentialing company</h3>
+            <p class="price"><span class="t-stat">$299</span><span class="per">/ month</span></p>
+            <p class="plan-meta">150 providers included · $1.50 each after</p>
+            <a class="btn btn--secondary" href="mailto:hello@vicipractice.example?subject=Credentialing%20Credentialing%20company%20plan">Choose this plan</a>
+            <div class="plan-lines"><p>Adds every client practice in one login and an attestation log for billing.</p></div>
+          </article>
+        </div>
+        <p class="price-foot"><a class="link" href="#demo">Try the app before you choose</a></p>
       </div>
     </div>
   </section>
@@ -668,8 +665,8 @@
           <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">V</span>Vici</a>
           <p class="footer__lede">Billing and credentialing apps for mental health practices.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Apps</h3><ul><li><a href="#demo">Demo</a></li><li><a href="#credentialing">Credentialing</a></li><li><a href="#tools">Billing tools</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Pricing</h3><ul><li><a href="#pricing">Billing prices</a></li><li><a href="#cred-pricing">Credentialing prices</a></li><li><a href="#how">How billing works</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Apps</h3><ul><li><a href="#demo">Demo</a></li><li><a href="#tools">Billing tools</a></li><li><a href="#credentialing">Credentialing</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Pricing</h3><ul><li><a href="#pricing-billing">Billing prices</a></li><li><a href="#pricing-cred">Credentialing prices</a></li><li><a href="#how">How billing works</a></li></ul></div>
         <div class="span-2 footer__col"><h3>About</h3><ul><li><a href="#about">About Vic</a></li><li><a href="#questions">Questions</a></li></ul></div>
         <div class="span-2 footer__col" id="signin"><h3>Existing users: sign in</h3><ul><li><a href="https://billing.vicipractice.com">Billing Assistant</a></li><li><a href="https://app.vicipractice.com">Credentialing</a></li></ul></div>
       </div>
