@@ -680,3 +680,23 @@ html.is-paused-all .calm__bit, html.is-paused-all .app-mini__cycle > i, html.is-
 .signup__chip--cr[aria-pressed="true"] { background: #e6efe9; border-color: #2f5d50; color: #1f3d34; }
 .signup__chip--cr[aria-pressed="true"]::before { background-color: #2f5d50; border-color: #2f5d50; }
 .signup.is-missing-app .signup__chip { border-color: #b42318; }
+
+/* the take-the-tour invitation: front and center, the rest of the window dimmed, a highlight ring (Mark, Dec 17) */
+.demo .rx-prompt { right: auto; bottom: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 9; width: min(440px, calc(100% - 32px)); padding: 26px 26px 22px; gap: 10px; text-align: center; border: 0; border-radius: 20px;
+  box-shadow: 0 0 0 9999px rgba(15,23,42,.5), 0 0 0 3px #f59e0b, 0 0 0 10px rgba(245,158,11,.22), 0 30px 60px -20px rgba(15,23,42,.6); animation: prompt-in .45s cubic-bezier(.2,.8,.2,1) both, prompt-glow 2.4s ease-in-out .5s 2; }
+.demo .rx-prompt b { font-size: 21px; letter-spacing: -.01em; }
+.demo .rx-prompt p { font-size: 15px; }
+.demo .rx-prompt div { justify-content: center; margin-top: 6px; }
+.demo .rx-prompt .rx-btn { height: 42px; padding: 0 20px; font-size: 15px; }
+@keyframes prompt-in { from { opacity: 0; transform: translate(-50%, -46%) scale(.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes prompt-glow { 50% { box-shadow: 0 0 0 9999px rgba(15,23,42,.5), 0 0 0 3px #f59e0b, 0 0 0 16px rgba(245,158,11,.12), 0 30px 60px -20px rgba(15,23,42,.6); } }
+@media (prefers-reduced-motion: reduce) { .demo .rx-prompt { animation: none; } }
+
+/* who each plan is for */
+.plan-for { margin: 4px 0 2px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+.plan-for b { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: var(--accent, #1e3a5f); margin-bottom: 2px; }
+/* the demo sections grow to fit the full-height window (beats the kit's one-screen section height) */
+main > .section.demo-sec { height: auto; min-height: 100svh; }
+main > .section.demo-sec .demo { flex: none; }
+@media (min-width: 900px) { .plan-for { min-height: calc(1.45em * 4 + 20px); } }
+@media (min-width: 900px) { #pricing .plan-for { min-height: calc(1.45em * 4 + 32px); } }
