@@ -714,3 +714,38 @@ html[data-buttons="arrow"] #pricing .card--plan .plan-cta.btn--secondary:hover {
 .rx-frame .mini .cr-due li > :first-child small { display: inline; }
 .rx-frame .mini .cr-due--proj li { grid-template-columns: minmax(0, 1fr); padding: 9px 0; }
 .rx-frame .mini .rx-title .cr-st { margin-left: 6px; vertical-align: 2px; }
+
+/* ---------- the two apps together (#together, both app pages; Mark, Dec 17) ---------- */
+.link-fig { display: grid; grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr); align-items: center; }
+.link-fig__win { padding: 18px 18px 16px; min-width: 0; }
+.link-fig__app { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.link-fig__dot { width: 18px; height: 18px; border-radius: 5px; flex: none; }
+.link-fig__dot--cr { background: #2f5d50; }
+.link-fig__dot--ba { background: #1e3a5f; }
+.link-fig__h { margin: 0 0 8px; font-size: 18px; font-weight: 500; line-height: 1.25; color: var(--ink); }
+.link-fig__rows { list-style: none; margin: 0; padding: 0; }
+.link-fig__rows li { display: grid; gap: 2px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.link-fig__rows li:first-child { border-top: 0; }
+.link-fig__rows li > span { color: var(--muted); font-size: 12.5px; }
+.link-fig__rows b { font-weight: 500; color: var(--ink); }
+.link-fig__rows--in li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.link-fig__rows--in li > span { color: var(--ink); font-size: 13.5px; }
+.link-fig__rows--in em { font-style: normal; font-size: 11.5px; font-weight: 500; padding: 3px 8px; border-radius: 999px; background: #e6efe9; color: #2f5d50; white-space: nowrap; }
+.link-fig__state { margin: 10px 0 0; font-size: 12.5px; }
+.link-fig__sync { color: var(--muted); }
+.link-fig__wire { position: relative; height: 2px; margin: 0 6px; background: repeating-linear-gradient(90deg, #9fb5ad 0 6px, transparent 6px 11px); }
+.link-fig__wire i { position: absolute; top: 50%; left: 0; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #2f5d50; box-shadow: 0 0 0 4px rgba(47,93,80,.15); animation: link-run 3s linear infinite; }
+.link-fig__wire i:nth-child(2) { animation-delay: 1s; }
+.link-fig__wire i:nth-child(3) { animation-delay: 2s; }
+.link-fig__tag { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+@keyframes link-run { 0% { left: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@media (max-width: 1023px) {
+  .link-fig { grid-template-columns: minmax(0, 1fr); margin-top: var(--s-6); }
+  .link-fig__wire { width: 2px; height: 56px; margin: 6px auto; background: repeating-linear-gradient(180deg, #9fb5ad 0 6px, transparent 6px 11px); }
+  .link-fig__wire i { left: 50%; top: 0; margin: -4.5px 0 0 -4.5px; animation-name: link-run-down; }
+  .link-fig__tag { left: 14px; bottom: auto; top: 50%; transform: translateY(-50%); }
+}
+@keyframes link-run-down { 0% { top: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .link-fig__wire i { animation: none; opacity: 0; } .link-fig__wire i:first-child { opacity: 1; left: 50%; } }
+.plan-incl { margin: 0; padding: 10px 12px; border-radius: 10px; background: #e6efe9; color: #1f2a26; font-size: 14.5px; }
+.plan-incl b { display: block; font-weight: 600; color: #2f5d50; }
