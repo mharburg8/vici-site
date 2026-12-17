@@ -48,7 +48,7 @@ const GUIDES = {
   // Billing Assistant (vici-platform app/services/guides.py, practice-side guides)
   'client-new': { title: 'Send a request to Vici', kw: 'new request benefits check claim denial appeal question send help', steps: [
     { s: 'home', g: 'new-request-tile', t: 'Click <b>Start a new request</b>.' },
-    { s: 'new', g: 'request-types', pos: 'tr', t: 'Type a word like “denial” to narrow the list, or click the request you need. Try <b>Benefits check</b>.' },
+    { s: 'new', g: 'request-types', pos: 'tr', t: 'Type a word like “benefits” to narrow the list, or click the request you need. Try <b>Benefits check</b>.' },
     { s: 'details', g: 'details-form', pos: 'side', prep: () => ensurePick(), t: 'Fill in the details. Client answers are encrypted. Click <b>Add front photo</b>: the card is read and the plan fills in for you.' },
     { s: 'details', g: 'counts-as', prep: () => ensurePick(), t: 'Before you send, you see how this request counts and what you have left.' },
     { s: 'details', g: 'send', prep: () => { ensurePick(); sampleFill(); }, t: 'We filled anything you skipped with sample answers. Click <b>Send request</b>.' },
