@@ -57,6 +57,7 @@ if (fit) {
     const extra = pick.who === 'company' && pick.pain && ['benefits', 'denials'].includes(pick.pain) ? ' If you also bill for your clients, add Billing Assistant.' : '';
     out.innerHTML = `<p class="t-label">We'd start with</p><h3>${esc(a.h)}</h3><p>${esc(a.p + extra)}</p><div class="btn-row">${a.links.map(([href, t], i) => `<a class="btn ${i ? 'btn--secondary' : 'btn--primary'}" href="${href}">${esc(t)}</a>`).join('')}</div>`;
     out.classList.remove('is-new'); void out.offsetWidth; out.classList.add('is-new');
+    $('[data-signup]')?.preselect?.(a.links.map(([href]) => (href.startsWith('billing') ? 'billing' : 'credentialing')));
   };
   $$('[data-q]', fit).forEach(b => b.addEventListener('click', () => {
     pick[b.dataset.q] = b.dataset.v;
@@ -75,17 +76,27 @@ if (fit) {
 /* ---------- launch updates: sent only when Vici has somewhere to keep them ---------- */
 const signup = $('[data-signup]');
 if (signup) {
-  const msg = $('[data-signup-msg]', signup), input = $('input', signup);
+  const msg = $('[data-signup-msg]', signup), input = $('input[type="email"]', signup);
+  const chips = $$('[data-app]', signup);
+  const picked = () => chips.filter(c => c.getAttribute('aria-pressed') === 'true').map(c => c.dataset.app);
+  chips.forEach(c => c.addEventListener('click', () => {
+    c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true');
+    signup.classList.remove('is-missing-app');
+    if (!msg.hidden && picked().length) msg.hidden = true;
+  }));
+  // the picker's answer fills in the apps, unless the visitor has already chosen
+  signup.preselect = apps => { if (!picked().length) chips.forEach(c => c.setAttribute('aria-pressed', apps.includes(c.dataset.app))); };
   signup.addEventListener('submit', async e => {
     e.preventDefault();
-    const email = input.value.trim();
+    const email = input.value.trim(), products = picked();
     msg.hidden = false;
+    if (!products.length) { signup.classList.add('is-missing-app'); msg.textContent = 'Pick Billing Assistant, Credentialing or both.'; chips[0].focus(); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { input.setAttribute('aria-invalid', 'true'); msg.textContent = 'Enter an email like name@yourpractice.com.'; input.focus(); return; }
     input.removeAttribute('aria-invalid');
     const endpoint = signup.dataset.endpoint;
     if (!endpoint) { msg.textContent = 'Signups open when the site launches. Until then, write to hello@vicipractice.example and we will add you.'; return; }
     try {
-      const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, list: 'launch-updates', at: new Date().toISOString() }) });
+      const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, products, list: 'launch-updates', source: 'vicipractice.com home', at: new Date().toISOString() }) });
       if (!r.ok) throw new Error(r.status);
       msg.textContent = "You're on the list. We'll only write when there's something worth reading.";
       input.value = '';
