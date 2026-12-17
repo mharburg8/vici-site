@@ -706,3 +706,9 @@ main > .section.demo-sec .demo { flex: none; }
 html[data-buttons="arrow"] #pricing .card--plan .plan-cta.btn--secondary { border-color: var(--line-strong); background: var(--bg); }
 html[data-buttons="arrow"] #pricing .card--plan .plan-cta.btn--secondary:hover { border-color: var(--ink); background: var(--bg); }
 #pricing .card--plan .plan-lines { margin-bottom: var(--s-4); }
+
+/* small due-list card (credentialing.html #credentialing): date and status on one line, the task
+   gets the full width beside Done, so names don't wrap word by word (Mark, Dec 17) */
+.rx-frame .mini .cr-due li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; column-gap: 12px; }
+.rx-frame .mini .cr-due li > :first-child { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rx-frame .mini .cr-due li > :first-child small { display: inline; }
