@@ -6,7 +6,7 @@ skill; don't edit kit files, edit the pages).
 
 | Page | What's on it |
 |---|---|
-| `index.html` (home) | Mission first: the "chaos to calm" hero, why we built Vici (Vic and Mark), the two apps side by side, which app fits, launch-updates signup |
+| `index.html` (home) | Mission first: the "chaos to calm" hero, why we built Vici (Victoria and Mark), the two apps side by side, which app fits, launch-updates signup |
 | `billing.html` | Billing Assistant: hero, how it works, tools, the demo, prices, questions |
 | `credentialing.html` | Credentialing: hero, features, what only Vici does, the demo (behind the agreement), prices, questions |
 | `terms.html` | Terms of use, demo terms, privacy notice (draft for the attorney) |
@@ -16,12 +16,12 @@ Open it locally: `python3 -m http.server 8080` in this folder, then http://local
 ## To edit before going live
 | What | Where | Now |
 |---|---|---|
-| Founder photos | `index.html` `#story` | Initials show until photos arrive. Send square photos of Vic and Mark (at least 600 x 600); each slot is marked with a comment. |
-| Testimonials | `index.html` `#voices` | Hidden until there are real quotes from practices Vic's team serves, with their written permission. Never made up. Remove `hidden` to show it. |
+| Founder photos | `index.html` `#story` | Initials show until photos arrive. Send square photos of Victoria and Mark (at least 600 x 600); each slot is marked with a comment. |
+| Testimonials | `index.html` `#voices` | Hidden until there are real quotes from practices Victoria's team serves, with their written permission. Never made up. Remove `hidden` to show it. |
 | Launch-updates signup | `index.html` `#fit`, `home.js` | Visitors pick Billing Assistant, Credentialing or both (required), then give their email. On submit it POSTs JSON to the server set in the form's `data-endpoint`: `{"email", "products": ["billing", "credentialing"], "list": "launch-updates", "source", "at"}`. **Connected (Dec 16)** to the `ViciSiteForms` stack in the billing project's AWS account (vici-phase1 `infra/`): https://dg80yzomug.execute-api.us-east-2.amazonaws.com/signup. Records land in DynamoDB `vici-site-contacts`. |
 | "Choose this plan" buttons | `billing.html`, `credentialing.html` `#pricing` | Go to `hello@vicipractice.example` (stand-in). Point them at real sign-up or checkout links. |
 | Prices | both app pages | Published as the code holds them (Mark, Dec 16): Billing from `vici-platform/app/catalog_seed.py`, Credentialing from `vici-credentialing/app/tiers.py`. The $99 setup fee and all four Credentialing prices are marked PLACEHOLDER in the code. If either changes, update the pages (home shows "from $89" and "from $29" too). |
-| "Who it's for" practice sizes | `billing.html` `#pricing` | Basic (1 to 3 practitioners) and Standard (3 to 5) are from Mark (Dec 17). Plus (6 to 10) and Group (11 or more) are guesses, not confirmed: Mark will have more information later. Check with Mark and Vic before launch. |
+| "Who it's for" practice sizes | `billing.html` `#pricing` | Basic (1 to 3 practitioners) and Standard (3 to 5) are from Mark (Dec 17). Plus (6 to 10) and Group (11 or more) are guesses, not confirmed: Mark will have more information later. Check with Mark and Victoria before launch. |
 | Credentialing included with Billing Plus and Group | `billing.html` `#together` and Plus/Group cards; `credentialing.html` `#together` and price note | Mark, Dec 17. Not yet in the Billing price catalog (`catalog_seed.py`) or Stripe. Open: which Credentialing plan is included (pages say only "at no extra cost"). Billing feedback #31 (Dec 14) said "tier 2+", which would include Standard; the pages follow Mark's Dec 17 wording (Plus and Group). The link itself is built (Billing reads practice details, providers, locations and payers from Credentialing, one way) but is switched off in production until Credentialing is deployed and `CREDENTIALING_URL` is set. |
 | Basic plan AI tools | `billing.html` Basic card | Appeal Studio, Escalation Ladder, Payer Call Coach and profit tools aren't built yet; Ask Vici for practices is the next step. The page says "as each launches". |
 | Demos | `billing.html#demo`, `credentialing.html#demo-cred`; `demo.js`, `ba-markup.js`, `cr-markup.js` | Clickable copy of each app with the apps' own demo data. Update it when screens change. **The pages load `demo.min.js`: after editing `demo.js`, `ba-markup.js` or `cr-markup.js`, run `npm install` once, then `npm run build`.** |
@@ -34,7 +34,7 @@ Open it locally: `python3 -m http.server 8080` in this folder, then http://local
 
 ## Rules these pages keep
 - No PHI anywhere: the mocks use the apps' own made-up demo practices and providers, never client names.
-- Claims match the facts in both repos and what Mark and Vic said: 14 years in mental health billing (Vic), 180+
-  providers, engineer turned counselor (Mark), BAA with AWS, encrypted patient fields, CSV import, supervisory billing,
+- Claims match the facts in both repos and what Mark and Victoria said: 14 years in mental health billing (Victoria), 180+
+  providers, engineer and counselor in training (Mark), BAA with AWS, encrypted patient fields, CSV import, supervisory billing,
   CAQH/directory reminders; the fee calculator uses the app's SAMPLE rates (Sample-Aetna 90837 $118), never
   Victoria's real contracted rates.

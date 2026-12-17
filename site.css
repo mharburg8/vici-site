@@ -749,3 +749,21 @@ html[data-buttons="arrow"] #pricing .card--plan .plan-cta.btn--secondary:hover {
 @media (prefers-reduced-motion: reduce) { .link-fig__wire i { animation: none; opacity: 0; } .link-fig__wire i:first-child { opacity: 1; left: 50%; } }
 .plan-incl { margin: 0; padding: 10px 12px; border-radius: 10px; background: #e6efe9; color: #1f2a26; font-size: 14.5px; }
 .plan-incl b { display: block; font-weight: 600; color: #2f5d50; }
+
+/* fit picker: plan suggestions (Mark, Dec 17) */
+.fit__q.is-off .fit__opts { opacity: .4; }
+.fit__q.is-off .fit__opts button { cursor: not-allowed; }
+.fit__note { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.fit__result { min-height: 300px; }
+.fit__plans { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fit__plan { padding: 14px 16px; border-radius: 14px; background: var(--bg, #fff); border-left: 4px solid #1e3a5f; display: grid; gap: 4px; }
+.fit__plan--cr { border-left-color: #2f5d50; }
+.fit__app { font-size: 12.5px !important; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.fit__plan h3 { font-size: 19px !important; }
+.fit__plan h3 span { font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+.fit__plan p:last-child { color: var(--ink) !important; font-size: 15px; line-height: 1.45; }
+
+/* Home icon at the start of the main nav (Mark, Dec 17); the word shows in the phone menu */
+.nav__home { display: inline-flex; align-items: center; gap: 8px; }
+.nav__home-ico { width: 20px; height: 20px; flex: none; }
+@media (min-width: 1024px) { .nav__home-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
