@@ -700,3 +700,9 @@ main > .section.demo-sec { height: auto; min-height: 100svh; }
 main > .section.demo-sec .demo { flex: none; }
 @media (min-width: 900px) { .plan-for { min-height: calc(1.45em * 4 + 20px); } }
 @media (min-width: 900px) { #pricing .plan-for { min-height: calc(1.45em * 4 + 32px); } }
+
+/* "Choose this plan": a full-width button on the card's bottom edge (Mark, Dec 17) */
+#pricing .card--plan .plan-cta { margin-top: auto; width: 100%; justify-content: center; text-decoration: none; padding-inline: var(--s-5); }
+html[data-buttons="arrow"] #pricing .card--plan .plan-cta.btn--secondary { border-color: var(--line-strong); background: var(--bg); }
+html[data-buttons="arrow"] #pricing .card--plan .plan-cta.btn--secondary:hover { border-color: var(--ink); background: var(--bg); }
+#pricing .card--plan .plan-lines { margin-bottom: var(--s-4); }
