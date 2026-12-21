@@ -98,12 +98,25 @@
               <a href="https://billing.vicipractice.com">Billing Assistant<span>Requests, plans and the fee calculator</span></a>
               <a href="https://app.vicipractice.com">Credentialing<span>Network status, renewals and projects</span></a>
             </div>
+            <div class="menu-shots span-8" aria-hidden="true">
+              <a class="menu-shot" href="https://billing.vicipractice.com" tabindex="-1">
+                <span class="menu-shot__bar menu-shot__bar--ba"><span class="menu-shot__tile">V</span>Billing Assistant</span>
+                <span class="menu-shot__rows"><span>Denial appeal sent<em class="is-work">In progress</em></span><span>Benefits check<em class="is-done">Done</em></span><span>Client owes for 90837<em class="is-money">$75.60</em></span></span>
+                <span class="menu-shot__go">Sign in to Billing Assistant &rarr;</span>
+              </a>
+              <a class="menu-shot menu-shot--cr" href="https://app.vicipractice.com" tabindex="-1">
+                <span class="menu-shot__bar menu-shot__bar--cr">Credentialing</span>
+                <span class="menu-shot__rows"><span>CAQH attestation<em class="is-done">Done</em></span><span>License renewal<em class="is-soon">Due Apr 30</em></span><span>Who takes Aetna?<em class="is-work">6 in network</em></span></span>
+                <span class="menu-shot__go">Sign in to Credentialing &rarr;</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href="#demo">Try the demo</a>
+      <a class="btn btn--secondary" href="#demo">Try the demo</a>
+      <a class="btn btn--primary" href="#pricing">Get started</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -353,7 +366,7 @@
             <p class="plan-for"><b>Who it's for</b>Growing practices with 6 to 10 practitioners and more claims, including formal appeals.</p>
             <p class="price"><span class="t-stat">$349</span><span class="per">/ month</span></p>
             <p class="plan-meta">$99 setup · 6-month minimum · $3,839 a year</p>
-            <div class="plan-lines"><p class="plan-incl"><b>Vici Credentialing included</b>At no extra cost</p><p><b>With benefit checks</b>9 benefit checks, 4 claim problems, 1 formal appeal</p><p><b>Claim help only</b>7 claim problems, 1 formal appeal</p></div>
+            <div class="plan-lines"><p class="plan-incl"><a class="plan-incl__link" href="credentialing.html"><b>Vici Credentialing included</b>At no extra cost &middot; see what it does &rarr;</a></p><p><b>With benefit checks</b>9 benefit checks, 4 claim problems, 1 formal appeal</p><p><b>Claim help only</b>7 claim problems, 1 formal appeal</p></div>
             <a class="btn btn--secondary plan-cta" href="mailto:hello@vicipractice.example?subject=Billing%20Plus%20plan">Choose this plan</a>
           </article>
           <article class="card card--plan span-3">
@@ -361,10 +374,38 @@
             <p class="plan-for"><b>Who it's for</b>Group practices with 11 or more practitioners and a steady flow of benefits checks and claims.</p>
             <p class="price"><span class="t-stat">$749</span><span class="per">/ month</span></p>
             <p class="plan-meta">$99 setup · 6-month minimum · $8,239 a year</p>
-            <div class="plan-lines"><p class="plan-incl"><b>Vici Credentialing included</b>At no extra cost</p><p><b>With benefit checks</b>22 benefit checks, 10 claim problems, 2 formal appeals</p><p><b>Claim help only</b>17 claim problems, 2 formal appeals</p></div>
+            <div class="plan-lines"><p class="plan-incl"><a class="plan-incl__link" href="credentialing.html"><b>Vici Credentialing included</b>At no extra cost &middot; see what it does &rarr;</a></p><p><b>With benefit checks</b>22 benefit checks, 10 claim problems, 2 formal appeals</p><p><b>Claim help only</b>17 claim problems, 2 formal appeals</p></div>
             <a class="btn btn--secondary plan-cta" href="mailto:hello@vicipractice.example?subject=Billing%20Group%20plan">Choose this plan</a>
           </article>
         </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE (feedback #4, Dec 21): every Billing plan side by side, from the same facts as the cards above -->
+  <section class="section" id="compare" aria-labelledby="cmp-billing">
+    <div class="wrap">
+      <div class="cmp" role="region" aria-labelledby="cmp-billing" tabindex="0">
+        <table class="cmp__table">
+          <caption id="cmp-billing">Compare Billing Assistant plans</caption>
+          <thead><tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col">Basic</th><th scope="col" class="is-featured">Standard</th><th scope="col">Plus</th><th scope="col">Group</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Practitioners</th><td>1 to 3</td><td>3 to 5</td><td>6 to 10</td><td>11 or more</td></tr>
+          <tr><th scope="row">Monthly</th><td>$89</td><td>$149</td><td>$349</td><td>$749</td></tr>
+          <tr><th scope="row">A year upfront <small>one month free</small></th><td>$979</td><td>$1,639</td><td>$3,839</td><td>$8,239</td></tr>
+          <tr><th scope="row">Setup fee when paying monthly</th><td>None</td><td>$99</td><td>$99</td><td>$99</td></tr>
+          <tr><th scope="row">Cancel</th><td>Any time</td><td>Any time</td><td>6-month minimum</td><td>6-month minimum</td></tr>
+          <tr><th scope="row">No limit on providers</th><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Ask Vici, with sources</th><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Vici's team takes benefits checks and claim problems</th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Benefit checks a month <small>with benefit checks</small></th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td>6</td><td>9</td><td>22</td></tr>
+          <tr><th scope="row">Claim problems a month <small>with benefit checks / claim help only</small></th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td>2 / 4</td><td>4 / 7</td><td>10 / 17</td></tr>
+          <tr><th scope="row">Formal appeals a month</th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td>1</td><td>2</td></tr>
+          <tr><th scope="row">Add Boost and Benefit Packs</th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Vici Credentialing included</th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -394,7 +435,7 @@
     <div class="closing__cta close--type">
       <div class="section-head">
         <h2 id="close-h">Try Billing Assistant in your browser</h2>
-        <p>No sign-up for the demo. Already a Vici practice? Sign in under Existing users below.</p>
+        <p>No sign-up for the demo. Get a feel for what you will use before you buy :)</p>
       </div>
       <a class="btn btn--primary btn--xl btn--wide" href="#demo">Try the demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
@@ -420,6 +461,6 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="demo.min.js?v=16"></script>
+<script type="module" src="demo.min.js?v=17"></script>
 </body>
 </html>

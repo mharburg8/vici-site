@@ -861,7 +861,7 @@ const CR_DRAW = {
         <div class="cr-find" style="grid-template-columns:minmax(0,1fr) auto;margin-top:10px"><label>Add a client practice <input data-newprac placeholder="Practice name" autocomplete="off"></label><button class="cr-btn" data-addprac>Add</button></div>
         <p class="cr-muted">Each practice's data stays separate. Your staff can work in any of these; the practice's own team sees only their practice.</p></div>
       <div class="cr-card"><p class="cr-h2">Company staff</p><ul class="cr-list">${COMPANY.staff.map(s => `<li><span>${esc(s[0])}<small>${esc(s[1])}</small></span></li>`).join('')}</ul>
-        <p class="cr-h2" style="margin-top:14px">Plan</p><p class="cr-muted">Credentialing company, $299 a month. The first 150 providers are included, then $1.50 each. You have ${provs}.</p></div></div>`;
+        <p class="cr-h2" style="margin-top:14px">Plan</p><p class="cr-muted">Credentialing company, $299 a month, unlimited providers. You have ${provs}.</p></div></div>`;
     $('[data-addprac]', el).onclick = () => {
       const n = $('[data-newprac]', el).value.trim(); if (!n) return;
       const k = 'p' + Object.keys(PRACTICES).length;

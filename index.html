@@ -105,12 +105,25 @@
               <a href="https://billing.vicipractice.com">Billing Assistant<span>Requests, plans and the fee calculator</span></a>
               <a href="https://app.vicipractice.com">Credentialing<span>Network status, renewals and projects</span></a>
             </div>
+            <div class="menu-shots span-8" aria-hidden="true">
+              <a class="menu-shot" href="https://billing.vicipractice.com" tabindex="-1">
+                <span class="menu-shot__bar menu-shot__bar--ba"><span class="menu-shot__tile">V</span>Billing Assistant</span>
+                <span class="menu-shot__rows"><span>Denial appeal sent<em class="is-work">In progress</em></span><span>Benefits check<em class="is-done">Done</em></span><span>Client owes for 90837<em class="is-money">$75.60</em></span></span>
+                <span class="menu-shot__go">Sign in to Billing Assistant &rarr;</span>
+              </a>
+              <a class="menu-shot menu-shot--cr" href="https://app.vicipractice.com" tabindex="-1">
+                <span class="menu-shot__bar menu-shot__bar--cr">Credentialing</span>
+                <span class="menu-shot__rows"><span>CAQH attestation<em class="is-done">Done</em></span><span>License renewal<em class="is-soon">Due Apr 30</em></span><span>Who takes Aetna?<em class="is-work">6 in network</em></span></span>
+                <span class="menu-shot__go">Sign in to Credentialing &rarr;</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href="#apps">See the apps</a>
+      <a class="btn btn--secondary" href="#apps">See the apps</a>
+      <a class="btn btn--primary" href="#fit">Get started</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -296,6 +309,57 @@
     </div>
   </section>
 
+  <!-- EHR INTEREST (feedback #7, Dec 21): who wants the EHR Vici builds next, and what it should have. Posts to
+       ViciSiteForms /ehr-interest (vici-phase1 infra). Marketing contacts only: the form asks for no client details. -->
+  <section class="section ground-surface" id="ehr" aria-labelledby="ehr-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5 stack-4">
+        <p class="t-label">Coming next from Vici</p>
+        <h2 id="ehr-h">If you could have the perfect EHR, what would it look like?</h2>
+        <p class="t-lead">We're building a full EHR for mental health practices. Dream big and we'll make it a reality. Help shape it, and founding members get a big discount when it launches.</p>
+      </div>
+      <form class="ehr span-6 start-7" data-ehr data-endpoint="https://dg80yzomug.execute-api.us-east-2.amazonaws.com/ehr-interest" novalidate>
+        <fieldset class="ehr__q"><legend>What would your perfect EHR have? <i>(pick as many as you like)</i></legend>
+          <div class="signup__chips">
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="notes">Notes and treatment plans</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="scheduling">Scheduling and reminders</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="telehealth">Telehealth built in</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="portal">Client portal, intake and e-signing</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="billing">Billing and claims built in</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="credentialing">Credentialing built in</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="supervision">Supervision and co-signing</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="measures">Measurement-based care (PHQ-9, GAD-7)</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="groups">Group and couples notes</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="ai_notes">AI help with notes (you approve every word)</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="easy_move">An easy move from my current EHR</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="phone">A real phone app</button>
+          </div>
+        </fieldset>
+        <div class="ehr__q">
+          <label for="ehr-now">What do you use now? <i>(type and press Enter; add more than one)</i></label>
+          <div class="ehr__now" data-ehr-chips></div>
+          <div class="ehr__suggest-wrap">
+            <input id="ehr-now" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ehr-list" aria-autocomplete="list" placeholder="e.g. SimplePractice">
+            <ul class="ehr__suggest" id="ehr-list" role="listbox" hidden></ul>
+          </div>
+        </div>
+        <div class="ehr__q">
+          <label for="ehr-dislike">What don't you like about it?</label>
+          <textarea id="ehr-dislike" maxlength="1500" rows="4" placeholder="Too many clicks, notes take forever, billing is a separate app..."></textarea>
+          <p class="ehr__hint">Please don't include any client or patient information.</p>
+        </div>
+        <div class="ehr__q">
+          <label for="ehr-email">Work email <i>(required)</i></label>
+          <input id="ehr-email" type="email" autocomplete="email" placeholder="you@yourpractice.com" required>
+        </div>
+        <label class="ehr__call"><input type="checkbox" data-ehr-call> Yes, contact me for a short call to hear my ideas</label>
+        <input class="sr-only" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" data-ehr-hp>
+        <div class="btn-row"><button class="btn btn--primary" type="submit">Count me in</button></div>
+        <p class="signup__msg" data-ehr-msg role="status" hidden></p>
+      </form>
+    </div>
+  </section>
+
   <!-- TESTIMONIALS: hidden until there are real quotes from practices Victoria's team serves. Never made up.
        To show it: remove "hidden", add each quote as <figure class="voice"><blockquote>…</blockquote>
        <figcaption>Name, role, practice (with their written permission)</figcaption></figure> -->
@@ -339,6 +403,6 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="home.js?v=5"></script>
+<script type="module" src="home.js?v=6"></script>
 </body>
 </html>

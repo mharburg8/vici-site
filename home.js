@@ -39,7 +39,7 @@ if (calm) {
    Prices and limits as billing.html and credentialing.html publish them. Billing: Basic $89 (1 to 3, self-service
    with the AI tools), Standard $149 (3 to 5), Plus $349 (6 to 10), Group $749 (11+), Plus and Group include
    Credentialing. Credentialing: Solo $29 (1 provider), Group $79 (up to 15), Practice $149 (up to 50, adds
-   projects), Credentialing company $299 (first 150 providers). Plus/Group ranges are unconfirmed (README). */
+   projects), Credentialing company $299 (unlimited providers, Mark Dec 21). Plus/Group ranges are unconfirmed (README). */
 const fit = $('[data-fit]');
 const B = 'billing.html#pricing', C = 'credentialing.html#pricing';
 const billingPlan = (who, size, pain) => {
@@ -51,7 +51,7 @@ const billingPlan = (who, size, pain) => {
   return { app: 'Billing Assistant', plan: 'Group', price: '$749', href: B, why: 'For 11 or more practitioners: 22 benefit checks, 10 claim problems and 2 formal appeals a month, and Vici Credentialing is included.' };
 };
 const credPlan = (who, size, pain) => {
-  if (who === 'company') return { app: 'Credentialing', plan: 'Credentialing company', price: '$299', href: C, why: 'Every client practice in one login, with an attestation log you can bill from. The first 150 providers are included, then $1.50 each.' };
+  if (who === 'company') return { app: 'Credentialing', plan: 'Credentialing company', price: '$299', href: C, why: 'Every client practice in one login, with an attestation log you can bill from. Unlimited providers included.' };
   if (who === 'solo') return { app: 'Credentialing', plan: 'Solo', price: '$29', href: C, why: 'Network status, renewals and the who-takes-it lookup for one provider.' };
   if (size === '50') return { app: 'Credentialing', plan: 'Practice', price: '$149', href: C, why: 'Up to 50 providers, with credentialing projects to follow every new application.' };
   if (pain === 'panels') return { app: 'Credentialing', plan: 'Group', price: '$79', href: C, why: 'Up to 15 providers, with every renewal on one list. Apply to new payers often? Practice ($149) adds credentialing projects with follow-ups.' };
@@ -142,6 +142,79 @@ if (signup) {
       msg.textContent = "You're on the list. We'll only write when there's something worth reading.";
       input.value = '';
     } catch (err) { msg.textContent = "That didn't go through. Check your connection and try again."; }
+  });
+}
+
+/* ---------- EHR interest (feedback #7, Dec 21): what they'd want, what they use now, a call if they'd like one ---------- */
+const ehr = $('[data-ehr]');
+if (ehr) {
+  const KNOWN = ['SimplePractice', 'TherapyNotes', 'TheraNest', 'Ensora Health', 'Valant', 'ICANotes', 'Sessions Health', 'Jane',
+    'IntakeQ / PracticeQ', 'Owl Practice', 'TherapyAppointment', 'Tebra (Kareo)', 'AdvancedMD', 'CounSol', 'Practice Better',
+    'Paper or spreadsheets', 'No EHR yet'];
+  const input = $('#ehr-now'), list = $('#ehr-list'), tags = $('[data-ehr-chips]', ehr), msg = $('[data-ehr-msg]', ehr);
+  const email = $('#ehr-email'), dislike = $('#ehr-dislike');
+  const now = [];
+  let hits = [], active = -1;
+  $$('[data-want]', ehr).forEach(c => c.addEventListener('click', () => c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true')));
+  const drawTags = () => {
+    tags.innerHTML = now.map((n, i) => `<span class="ehr__tag">${esc(n)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(n)}">&times;</button></span>`).join('');
+  };
+  tags.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { now.splice(+b.dataset.rm, 1); drawTags(); input.focus(); } });
+  const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; input.removeAttribute('aria-activedescendant'); };
+  const add = name => {
+    name = name.trim().slice(0, 60);
+    if (!name) return;
+    const dup = now.find(n => n.toLowerCase() === name.toLowerCase());
+    if (dup) { msg.hidden = false; msg.textContent = `${dup} is already on your list.`; }
+    else if (now.length >= 5) { msg.hidden = false; msg.textContent = 'Five is plenty. Remove one to add another.'; }
+    else { now.push(name); drawTags(); msg.hidden = true; }
+    input.value = ''; close();
+  };
+  const mark = () => $$('li', list).forEach((li, i) => {
+    li.setAttribute('aria-selected', i === active);
+    if (i === active) input.setAttribute('aria-activedescendant', li.id);
+  });
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    hits = q ? KNOWN.filter(k => k.toLowerCase().includes(q) && !now.includes(k)).slice(0, 6) : [];
+    if (!hits.length) { close(); return; }
+    list.innerHTML = hits.map((h, i) => `<li role="option" id="ehr-opt-${i}">${esc(h)}</li>`).join('');
+    list.hidden = false; input.setAttribute('aria-expanded', 'true'); active = 0; mark();
+  });
+  input.addEventListener('keydown', e => {
+    const open = !list.hidden;
+    if (open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; mark(); }
+    else if (e.key === 'Enter' || (e.key === 'Tab' && open && input.value.trim())) {
+      if (!input.value.trim()) return;
+      e.preventDefault(); add(open && active >= 0 ? hits[active] : input.value);
+    } else if (e.key === 'Escape' && open) { e.preventDefault(); close(); }
+    else if (e.key === 'Backspace' && !input.value && now.length) { now.pop(); drawTags(); }
+  });
+  list.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); add(li.textContent); } });
+  input.addEventListener('blur', () => setTimeout(close, 100));
+
+  ehr.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (input.value.trim()) add(input.value); // a name typed but not yet added still counts
+    const addr = email.value.trim();
+    msg.hidden = false;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) { email.setAttribute('aria-invalid', 'true'); msg.textContent = 'Enter an email like name@yourpractice.com.'; email.focus(); return; }
+    email.removeAttribute('aria-invalid');
+    const endpoint = ehr.dataset.endpoint;
+    if (!endpoint) { msg.textContent = 'This opens when the site launches. Until then, write to hello@vicipractice.example and we will add you.'; return; }
+    const body = { email: addr, wants: $$('[data-want][aria-pressed="true"]', ehr).map(c => c.dataset.want), current: now,
+      dislikes: dislike.value.trim(), call_ok: $('[data-ehr-call]', ehr).checked, website: $('[data-ehr-hp]', ehr).value,
+      page: 'vicipractice.com home' };
+    const btn = $('button[type="submit"]', ehr);
+    btn.disabled = true; msg.textContent = 'Sending…';
+    try {
+      const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error(r.status);
+      msg.textContent = body.call_ok ? "Thank you! You're a founding member, and we'll be in touch to set up a call." : "Thank you! You're a founding member. We'll share updates as the EHR takes shape.";
+      ehr.reset(); now.length = 0; drawTags();
+      $$('[data-want]', ehr).forEach(c => c.setAttribute('aria-pressed', 'false'));
+    } catch (err) { msg.textContent = "That didn't go through. Check your connection and try again."; }
+    finally { btn.disabled = false; }
   });
 }
 
