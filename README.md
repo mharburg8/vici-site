@@ -11,7 +11,20 @@ skill; don't edit kit files, edit the pages).
 | `credentialing.html` | Credentialing: hero, features, what only Vici does, the demo (behind the agreement), prices, questions |
 | `terms.html` | Terms of use, demo terms, privacy notice (draft for the attorney) |
 
-Open it locally: `python3 -m http.server 8080` in this folder, then http://localhost:8080.
+Open it locally: `python3 dev.py` in this folder, then http://127.0.0.1:8090 (port 8090 is the one the signup and
+demo forms allow).
+
+## Feedback on the local preview
+`dev.py` serves the site with a red **Feedback** button added to every page. It's added only by this preview server, so
+the live pages never load it. Click **Feedback** (or press Shift+F), then click the part of the page you want changed:
+<kbd>↑</kbd> picks the bigger area around it, <kbd>↓</kbd> goes back, <kbd>Esc</kbd> cancels, "Whole page instead" for a
+general note. Choose Change text (edit the words right in the box), Change look, Move or remove, Something's broken or
+Idea, then **Save note** (⌘/Ctrl+Enter). Open notes show as numbered pins on the page (hover one to read it).
+
+Notes are saved in `feedback/` (git-ignored, never published). Ask Claude to "check my site feedback". It runs:
+- `python3 dev.py list`: all notes (`*` = open)
+- `python3 dev.py show 3`: one note in full (page, element, its current text and your new text)
+- `python3 dev.py done 3`: mark it handled (the pin goes away); `reopen 3` brings it back
 
 ## To edit before going live
 | What | Where | Now |
