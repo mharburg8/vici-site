@@ -757,7 +757,9 @@ html[data-buttons="arrow"] #pricing .card--plan .plan-cta.btn--secondary:hover {
 .fit__result { min-height: 300px; }
 .fit__plans { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .fit__plan { padding: 14px 16px; border-radius: 14px; background: var(--bg, #fff); border-left: 4px solid #1e3a5f; display: grid; gap: 4px; }
-.fit__plan--cr { border-left-color: #2f5d50; }
+.fit__plan--cr { border-left-color: #2f5d50; background: #f7f4ee; box-shadow: inset 0 0 0 1px #e7e2d8; color: #1f2a26; }
+.fit__plan--cr h3 { font-family: "Fraunces", Georgia, serif; font-weight: 500; }
+.fit__plan--cr .fit__app { color: #2f5d50; }
 .fit__app { font-size: 12.5px !important; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
 .fit__plan h3 { font-size: 19px !important; }
 .fit__plan h3 span { font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 6px; }
@@ -863,3 +865,10 @@ html[data-buttons] .pt-bottom .plan-cta.btn--secondary { text-decoration: none; 
 #questions .tools .ic { width: 64px; max-height: 64px; }
 #questions .tools .ic-land { width: 72px; }
 .pt-group .pt-card { padding-block: 0 !important; }
+/* Credentialing's tan, as the Credentialing app draws it (feedback #15, #16) */
+html[data-buttons] .btn.btn--cr { background: #f7f4ee; color: #1f2a26; border: 1px solid #d8d1c4; text-decoration: none; height: var(--btn-h, 44px); padding-inline: var(--s-5); }
+html[data-buttons] .btn.btn--cr:hover { background: #efe9df; border-color: #2f5d50; color: #1f2a26; }
+/* the EHR form is taller than a screen and grows when "Other" opens: this section fits its content */
+main > section#ehr { height: auto; min-height: 100svh; }
+/* the plan tables are taller than a screen: the pricing sections fit their content too */
+main > section#pricing { height: auto; min-height: 100svh; }

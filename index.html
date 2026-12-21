@@ -330,11 +330,16 @@
               <button type="button" class="signup__chip" aria-pressed="false" data-want="supervision">Supervision and co-signing</button>
               <button type="button" class="signup__chip" aria-pressed="false" data-want="measures">Measurement-based care (PHQ-9, GAD-7)</button>
               <button type="button" class="signup__chip" aria-pressed="false" data-want="groups">Group and couples notes</button>
-              <button type="button" class="signup__chip" aria-pressed="false" data-want="ai_notes">AI help with notes (you approve every word)</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="ai_notes">AI notetaking (it drafts the note, you approve every word)</button>
               <button type="button" class="signup__chip" aria-pressed="false" data-want="easy_move">An easy move from my current EHR</button>
               <button type="button" class="signup__chip" aria-pressed="false" data-want="phone">A real phone app</button>
+              <button type="button" class="signup__chip" aria-pressed="false" data-want="other" aria-controls="ehr-other-wrap" aria-expanded="false">Other</button>
           </div>
         </fieldset>
+        <div class="ehr__q" id="ehr-other-wrap" hidden>
+          <label for="ehr-other">Tell us about it <i>(dream as big as you can and we will aim to make it happen)</i></label>
+          <textarea id="ehr-other" maxlength="1000" rows="3" placeholder="The one thing you wish your EHR did..."></textarea>
+        </div>
         <div class="ehr__q">
           <label for="ehr-now">What do you use now? <i>(type and press Enter; add more than one)</i></label>
           <div class="ehr__now" data-ehr-chips></div>
@@ -403,6 +408,6 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="home.js?v=6"></script>
+<script type="module" src="home.js?v=7"></script>
 </body>
 </html>

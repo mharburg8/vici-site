@@ -85,7 +85,7 @@ if (fit) {
     if (missing) { out.innerHTML = `<p class="fit__wait">${missing}</p>`; return; }
     const list = suggest(pick);
     out.innerHTML = `<p class="t-label">Our suggestion</p><ul class="fit__plans">${list.map(s => `<li class="fit__plan${s.app === 'Credentialing' ? ' fit__plan--cr' : ''}"><p class="fit__app">${esc(s.app)}</p><h3>${esc(s.plan)}${s.price ? ` <span>${esc(s.price)} a month</span>` : ''}</h3><p>${esc(s.why)}</p></li>`).join('')}</ul>
-      <div class="btn-row">${[...new Set(list.map(s => s.href))].map((href, i) => `<a class="btn ${i ? 'btn--secondary' : 'btn--primary'}" href="${href}">${href.startsWith('billing') ? 'See Billing Assistant plans' : 'See Credentialing plans'}</a>`).join('')}</div>`;
+      <div class="btn-row">${[...new Set(list.map(s => s.href))].map((href, i) => `<a class="btn ${href.startsWith('billing') ? (i ? 'btn--secondary' : 'btn--primary') : 'btn--secondary btn--cr'}" href="${href}">${href.startsWith('billing') ? 'See Billing Assistant plans' : 'See Credentialing plans'}</a>`).join('')}</div>`;
     out.classList.remove('is-new'); void out.offsetWidth; out.classList.add('is-new');
     $('[data-signup]')?.preselect?.([...new Set(list.map(s => (s.href.startsWith('billing') ? 'billing' : 'credentialing')))]);
   };
@@ -155,7 +155,12 @@ if (ehr) {
   const email = $('#ehr-email'), dislike = $('#ehr-dislike');
   const now = [];
   let hits = [], active = -1;
-  $$('[data-want]', ehr).forEach(c => c.addEventListener('click', () => c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true')));
+  const otherWrap = $('#ehr-other-wrap'), other = $('#ehr-other');
+  $$('[data-want]', ehr).forEach(c => c.addEventListener('click', () => {
+    const on = c.getAttribute('aria-pressed') !== 'true';
+    c.setAttribute('aria-pressed', on);
+    if (c.dataset.want === 'other') { c.setAttribute('aria-expanded', on); otherWrap.hidden = !on; if (on) other.focus(); }
+  }));
   const drawTags = () => {
     tags.innerHTML = now.map((n, i) => `<span class="ehr__tag">${esc(n)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(n)}">&times;</button></span>`).join('');
   };
@@ -203,7 +208,7 @@ if (ehr) {
     const endpoint = ehr.dataset.endpoint;
     if (!endpoint) { msg.textContent = 'This opens when the site launches. Until then, write to hello@vicipractice.example and we will add you.'; return; }
     const body = { email: addr, wants: $$('[data-want][aria-pressed="true"]', ehr).map(c => c.dataset.want), current: now,
-      dislikes: dislike.value.trim(), call_ok: $('[data-ehr-call]', ehr).checked, website: $('[data-ehr-hp]', ehr).value,
+      other: otherWrap.hidden ? '' : other.value.trim(), dislikes: dislike.value.trim(), call_ok: $('[data-ehr-call]', ehr).checked, website: $('[data-ehr-hp]', ehr).value,
       page: 'vicipractice.com home' };
     const btn = $('button[type="submit"]', ehr);
     btn.disabled = true; msg.textContent = 'Sending…';
@@ -213,6 +218,7 @@ if (ehr) {
       msg.textContent = body.call_ok ? "Thank you! You're a founding member, and we'll be in touch to set up a call." : "Thank you! You're a founding member. We'll share updates as the EHR takes shape.";
       ehr.reset(); now.length = 0; drawTags();
       $$('[data-want]', ehr).forEach(c => c.setAttribute('aria-pressed', 'false'));
+      otherWrap.hidden = true; $('[data-want="other"]', ehr).setAttribute('aria-expanded', 'false');
     } catch (err) { msg.textContent = "That didn't go through. Check your connection and try again."; }
     finally { btn.disabled = false; }
   });
