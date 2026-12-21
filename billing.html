@@ -328,7 +328,7 @@
   </section>
 
   <!-- PRICING: both apps, every price as the code holds it (vici-platform catalog_seed.py, vici-credentialing tiers.py) -->
-  <section class="section g2" id="pricing" aria-labelledby="pricing-billing">
+  <section class="section" id="pricing" style="--h: 2" aria-labelledby="pricing-billing">
     <div class="wrap">
       <div class="group">
 
@@ -344,71 +344,38 @@
             </div>
           </div>
         </div>
-        <div class="grid">
-          <article class="card card--plan span-3">
-            <h3>Basic</h3>
-            <p class="plan-for"><b>Who it's for</b>Solo clinicians and small private practices (1 to 3 practitioners) who don't mind doing their own billing with Vici's AI tools.</p>
-            <p class="price"><span class="t-stat">$89</span><span class="per">/ month</span></p>
-            <p class="plan-meta">No setup fee · cancel any time · $979 a year</p>
-            <div class="plan-lines"><p><b>AI tools only</b>Ask Vici, Appeal Studio, the Escalation Ladder, the Payer Call Coach and the profit tools, as each launches</p></div>
-            <a class="btn btn--secondary plan-cta" href="mailto:hello@vicipractice.example?subject=Billing%20Basic%20plan">Choose this plan</a>
-          </article>
-          <article class="card card--plan span-3 is-featured">
-            <h3>Standard</h3>
-            <p class="plan-for"><b>Who it's for</b>Small private practices with 3 to 5 practitioners that want Vici's team to take benefits checks and claim problems.</p>
-            <p class="price"><span class="t-stat">$149</span><span class="per">/ month</span></p>
-            <p class="plan-meta">$99 setup · cancel any time · $1,639 a year</p>
-            <div class="plan-lines"><p><b>With benefit checks</b>6 benefit checks, 2 claim problems a month</p><p><b>Claim help only</b>4 claim problems a month</p></div>
-            <a class="btn btn--primary plan-cta" href="mailto:hello@vicipractice.example?subject=Billing%20Standard%20plan">Choose this plan</a>
-          </article>
-          <article class="card card--plan span-3">
-            <h3>Plus</h3>
-            <p class="plan-for"><b>Who it's for</b>Growing practices with 6 to 10 practitioners and more claims, including formal appeals.</p>
-            <p class="price"><span class="t-stat">$349</span><span class="per">/ month</span></p>
-            <p class="plan-meta">$99 setup · 6-month minimum · $3,839 a year</p>
-            <div class="plan-lines"><p class="plan-incl"><a class="plan-incl__link" href="credentialing.html"><b>Vici Credentialing included</b>At no extra cost &middot; see what it does &rarr;</a></p><p><b>With benefit checks</b>9 benefit checks, 4 claim problems, 1 formal appeal</p><p><b>Claim help only</b>7 claim problems, 1 formal appeal</p></div>
-            <a class="btn btn--secondary plan-cta" href="mailto:hello@vicipractice.example?subject=Billing%20Plus%20plan">Choose this plan</a>
-          </article>
-          <article class="card card--plan span-3">
-            <h3>Group</h3>
-            <p class="plan-for"><b>Who it's for</b>Group practices with 11 or more practitioners and a steady flow of benefits checks and claims.</p>
-            <p class="price"><span class="t-stat">$749</span><span class="per">/ month</span></p>
-            <p class="plan-meta">$99 setup · 6-month minimum · $8,239 a year</p>
-            <div class="plan-lines"><p class="plan-incl"><a class="plan-incl__link" href="credentialing.html"><b>Vici Credentialing included</b>At no extra cost &middot; see what it does &rarr;</a></p><p><b>With benefit checks</b>22 benefit checks, 10 claim problems, 2 formal appeals</p><p><b>Claim help only</b>17 claim problems, 2 formal appeals</p></div>
-            <a class="btn btn--secondary plan-cta" href="mailto:hello@vicipractice.example?subject=Billing%20Group%20plan">Choose this plan</a>
-          </article>
+        <!-- PLAN TABLE (built by tools/plan_table.py: edit it there, then run it) -->
+        <div class="pt-tabs" role="group" aria-label="Show plan"><button type="button" data-pt-tab="1" aria-pressed="false">Basic</button><button type="button" data-pt-tab="2" aria-pressed="true">Standard</button><button type="button" data-pt-tab="3" aria-pressed="false">Plus</button><button type="button" data-pt-tab="4" aria-pressed="false">Group</button></div>
+        <div class="pt-wrap">
+          <table class="pt" data-pt data-show="2">
+            <caption class="sr-only">Billing Assistant plans: what each plan includes</caption>
+            <thead><tr><td class="pt-corner"></td><th scope="col" class="pt-card pt-top" data-col="1"><h3>Basic</h3><p class="plan-for"><b>Who it's for</b>Solo clinicians and small private practices (1 to 3 practitioners) who don&#x27;t mind doing their own billing with Vici&#x27;s AI tools.</p><p class="price"><span class="t-stat">$89</span><span class="per">/ month</span></p><p class="plan-meta">No setup fee · cancel any time · $979 a year</p></th><th scope="col" class="pt-card pt-top is-featured" data-col="2"><h3>Standard</h3><p class="plan-for"><b>Who it's for</b>Small private practices with 3 to 5 practitioners that want Vici&#x27;s team to take benefits checks and claim problems.</p><p class="price"><span class="t-stat">$149</span><span class="per">/ month</span></p><p class="plan-meta">$99 setup · cancel any time · $1,639 a year</p></th><th scope="col" class="pt-card pt-top" data-col="3"><h3>Plus</h3><p class="plan-for"><b>Who it's for</b>Growing practices with 6 to 10 practitioners and more claims, including formal appeals.</p><p class="price"><span class="t-stat">$349</span><span class="per">/ month</span></p><p class="plan-meta">$99 setup · 6-month minimum · $3,839 a year</p></th><th scope="col" class="pt-card pt-top" data-col="4"><h3>Group</h3><p class="plan-for"><b>Who it's for</b>Group practices with 11 or more practitioners and a steady flow of benefits checks and claims.</p><p class="price"><span class="t-stat">$749</span><span class="per">/ month</span></p><p class="plan-meta">$99 setup · 6-month minimum · $8,239 a year</p></th></tr></thead>
+            <tbody>
+            <tr class="pt-group"><th scope="rowgroup" class="pt-label">AI tools, ready any time</th><td class="pt-card" data-col="1"></td><td class="pt-card is-featured" data-col="2"></td><td class="pt-card" data-col="3"></td><td class="pt-card" data-col="4"></td></tr>
+            <tr><th scope="row" class="pt-label">Ask Vici<small>answers with their sources</small></th><td class="pt-card" data-col="1"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="3"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="4"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+            <tr><th scope="row" class="pt-label">Appeal Studio<small>a denial in, a filled appeal letter out</small></th><td class="pt-card" data-col="1"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="3"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="4"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+            <tr><th scope="row" class="pt-label">Escalation Ladder<small>fix a denial step by step</small></th><td class="pt-card" data-col="1"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="3"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="4"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+            <tr><th scope="row" class="pt-label">Payer Call Coach<small>before, during and after a claim status call</small></th><td class="pt-card" data-col="1"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="3"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="4"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+            <tr><th scope="row" class="pt-label">Profit tools</th><td class="pt-card" data-col="1"><span class="pt-soon">Coming soon</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-soon">Coming soon</span></td><td class="pt-card" data-col="3"><span class="pt-soon">Coming soon</span></td><td class="pt-card" data-col="4"><span class="pt-soon">Coming soon</span></td></tr>
+            <tr class="pt-group"><th scope="rowgroup" class="pt-label">Vici&#x27;s team does the work</th><td class="pt-card" data-col="1"></td><td class="pt-card is-featured" data-col="2"></td><td class="pt-card" data-col="3"></td><td class="pt-card" data-col="4"></td></tr>
+            <tr><th scope="row" class="pt-label">Benefits checks and claim problems<small>sent to our team, tracked in the app</small></th><td class="pt-card" data-col="1"><span class="pt-n" aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="3"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="4"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+            <tr><th scope="row" class="pt-label">Benefit checks a month<small>with benefit checks</small></th><td class="pt-card" data-col="1"><span class="pt-n" aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-v">6</span></td><td class="pt-card" data-col="3"><span class="pt-v">9</span></td><td class="pt-card" data-col="4"><span class="pt-v">22</span></td></tr>
+            <tr><th scope="row" class="pt-label">Claim problems a month<small>with benefit checks / claim help only</small></th><td class="pt-card" data-col="1"><span class="pt-n" aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-v">2 / 4</span></td><td class="pt-card" data-col="3"><span class="pt-v">4 / 7</span></td><td class="pt-card" data-col="4"><span class="pt-v">10 / 17</span></td></tr>
+            <tr><th scope="row" class="pt-label">Formal appeals a month</th><td class="pt-card" data-col="1"><span class="pt-n" aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-n" aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="pt-card" data-col="3"><span class="pt-v">1</span></td><td class="pt-card" data-col="4"><span class="pt-v">2</span></td></tr>
+            <tr><th scope="row" class="pt-label">Boost and Benefit Packs<small>extra help for busy months</small></th><td class="pt-card" data-col="1"><span class="pt-n" aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="3"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="4"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+            <tr class="pt-group"><th scope="rowgroup" class="pt-label">Also included</th><td class="pt-card" data-col="1"></td><td class="pt-card is-featured" data-col="2"></td><td class="pt-card" data-col="3"></td><td class="pt-card" data-col="4"></td></tr>
+            <tr><th scope="row" class="pt-label">No limit on providers</th><td class="pt-card" data-col="1"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="3"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="4"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+            <tr><th scope="row" class="pt-label"><a class="link" href="credentialing.html">Vici Credentialing</a><small>at no extra cost</small></th><td class="pt-card" data-col="1"><span class="pt-n" aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="pt-card is-featured" data-col="2"><span class="pt-n" aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="pt-card" data-col="3"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="pt-card" data-col="4"><span class="pt-y" aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
+            </tbody>
+            <tfoot><tr><td class="pt-corner"></td><td class="pt-card pt-bottom" data-col="1"><a class="btn btn--secondary plan-cta" href="mailto:hello@vicipractice.example?subject=Billing%20Basic%20plan">Choose this plan</a></td><td class="pt-card pt-bottom is-featured" data-col="2"><a class="btn btn--primary plan-cta" href="mailto:hello@vicipractice.example?subject=Billing%20Standard%20plan">Choose this plan</a></td><td class="pt-card pt-bottom" data-col="3"><a class="btn btn--secondary plan-cta" href="mailto:hello@vicipractice.example?subject=Billing%20Plus%20plan">Choose this plan</a></td><td class="pt-card pt-bottom" data-col="4"><a class="btn btn--secondary plan-cta" href="mailto:hello@vicipractice.example?subject=Billing%20Group%20plan">Choose this plan</a></td></tr></tfoot>
+          </table>
         </div>
+        <!-- /PLAN TABLE -->
 
       </div>
     </div>
   </section>
 
-  <!-- COMPARE (feedback #4, Dec 21): every Billing plan side by side, from the same facts as the cards above -->
-  <section class="section" id="compare" aria-labelledby="cmp-billing">
-    <div class="wrap">
-      <div class="cmp" role="region" aria-labelledby="cmp-billing" tabindex="0">
-        <table class="cmp__table">
-          <caption id="cmp-billing">Compare Billing Assistant plans</caption>
-          <thead><tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col">Basic</th><th scope="col" class="is-featured">Standard</th><th scope="col">Plus</th><th scope="col">Group</th></tr></thead>
-          <tbody>
-          <tr><th scope="row">Practitioners</th><td>1 to 3</td><td>3 to 5</td><td>6 to 10</td><td>11 or more</td></tr>
-          <tr><th scope="row">Monthly</th><td>$89</td><td>$149</td><td>$349</td><td>$749</td></tr>
-          <tr><th scope="row">A year upfront <small>one month free</small></th><td>$979</td><td>$1,639</td><td>$3,839</td><td>$8,239</td></tr>
-          <tr><th scope="row">Setup fee when paying monthly</th><td>None</td><td>$99</td><td>$99</td><td>$99</td></tr>
-          <tr><th scope="row">Cancel</th><td>Any time</td><td>Any time</td><td>6-month minimum</td><td>6-month minimum</td></tr>
-          <tr><th scope="row">No limit on providers</th><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
-          <tr><th scope="row">Ask Vici, with sources</th><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
-          <tr><th scope="row">Vici's team takes benefits checks and claim problems</th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
-          <tr><th scope="row">Benefit checks a month <small>with benefit checks</small></th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td>6</td><td>9</td><td>22</td></tr>
-          <tr><th scope="row">Claim problems a month <small>with benefit checks / claim help only</small></th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td>2 / 4</td><td>4 / 7</td><td>10 / 17</td></tr>
-          <tr><th scope="row">Formal appeals a month</th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td>1</td><td>2</td></tr>
-          <tr><th scope="row">Add Boost and Benefit Packs</th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
-          <tr><th scope="row">Vici Credentialing included</th><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="cmp__n"><span aria-hidden="true">&ndash;</span><span class="sr-only">Not included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td><td class="cmp__y"><span aria-hidden="true">&check;</span><span class="sr-only">Included</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
 
   <section class="section" id="questions" aria-labelledby="faq-h">
     <div class="wrap grid grid--top">
@@ -462,5 +429,6 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="demo.min.js?v=17"></script>
+<script src="plans.js" defer></script>
 </body>
 </html>
