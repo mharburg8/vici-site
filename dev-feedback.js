@@ -1,10 +1,18 @@
-// Local-only Feedback tool. dev.py adds it to each page in the preview; the live site never loads it.
+// Feedback tool. Added only by dev.py (local preview) and by the signed-in /admin/ view on the live site
+// (functions/admin/[[path]].js); the public pages never load it.
 // Click Feedback, click the part of the page to change, write what you want (or rewrite its text), Save.
 (() => {
   if (window.__viciFeedback) return;
   window.__viciFeedback = true;
 
-  const page = location.pathname.replace(/^\//, '') || 'index.html';
+  // data-api / data-prefix come from the script tag: local preview uses /__dev and /, the live admin /admin/api and /admin/.
+  const cfg = (document.currentScript && document.currentScript.dataset) || {};
+  const API = cfg.api || '/__dev';
+  const PREFIX = cfg.prefix || '/';
+  const LIVE = API !== '/__dev';
+  let page = location.pathname.startsWith(PREFIX) ? location.pathname.slice(PREFIX.length) : location.pathname.replace(/^\//, '');
+  page = page || 'index.html';
+  if (!/\.[a-z]+$/i.test(page)) page += '.html';
   const host = document.createElement('div');
   host.id = 'vici-dev-feedback';
   document.documentElement.appendChild(host);
@@ -210,18 +218,18 @@
       element: info,
     };
     try {
-      const r = await fetch('/__dev/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await fetch(API + '/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Vici-Feedback': '1' }, body: JSON.stringify(body) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || 'Not saved');
       closePanel(); toast(`Saved note #${j.id}`); loadNotes();
     } catch (e) {
-      err.textContent = 'Not saved: ' + e.message + '. Is python3 dev.py still running?'; err.hidden = false;
+      err.textContent = 'Not saved: ' + e.message + (LIVE ? '. Try again, or sign in again if it keeps failing.' : '. Is python3 dev.py still running?'); err.hidden = false;
     }
   };
 
   // ---------- pins for open notes ----------
   const loadNotes = async () => {
-    try { notes = (await (await fetch('/__dev/notes')).json()).filter(n => n.page === page); } catch { notes = []; }
+    try { notes = (await (await fetch(API + '/notes')).json()).filter(n => n.page === page); } catch { notes = []; }
     startBtn.textContent = notes.length ? `Feedback · ${notes.length}` : 'Feedback';
     pinsBtn.hidden = !notes.length;
     placePins();

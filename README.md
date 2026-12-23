@@ -26,6 +26,18 @@ Notes are saved in `feedback/` (git-ignored, never published). Ask Claude to "ch
 - `python3 dev.py show 3`: one note in full (page, element, its current text and your new text)
 - `python3 dev.py done 3`: mark it handled (the pin goes away); `reopen 3` brings it back
 
+## Feedback on the live site (signed in)
+The same Feedback tool works on the deployed site at `/admin/` (for example `https://vici-site.pages.dev/admin/billing.html`),
+behind Cloudflare Access: only the emails in the Access policy can sign in. Notes are stored in Cloudflare KV.
+`python3 dev.py pull` copies them into `feedback/` (marked `live` in `list`); `done`/`reopen` on a live note updates the
+site too. Setup, once: `docs/ADMIN_FEEDBACK_SETUP.md`.
+
+- Code: `functions/_middleware.js` sends `/admin*` to `lib/admin.js` (checks Access's signed pass on every request, fails
+  closed). Try it locally with `npm run admin-preview` (http://127.0.0.1:8091/admin/, pretends you signed in).
+- Deploy: Cloudflare Pages runs `node tools/dist.mjs`, which copies **only** the public files into `dist/` plus the
+  tool at `dist/admin/feedback.js`. Add any new public file to its list.
+- Tests: `npm test` (who gets in, what's refused, notes save and come back, pull merge).
+
 ## To edit before going live
 | What | Where | Now |
 |---|---|---|
@@ -46,6 +58,7 @@ Notes are saved in `feedback/` (git-ignored, never published). Ask Claude to "ch
 | Share image | `share.jpg` | Hero screenshot of the old one-page site. Redo it from the new home hero. |
 | Allowed sites for the forms | vici-phase1 `infra/cdk.json` `siteOrigins` | Includes `http://localhost:8090` for previews: remove it at launch and redeploy `ViciSiteForms`. |
 | Canonical links | each page's `<head>` comment | Uncomment once live on vicipractice.com. |
+| Search engines | `tools/dist.mjs` (`_headers`) | Every page sends `X-Robots-Tag: noindex` while it's a preview. Remove that line at launch. |
 
 ## Rules these pages keep
 - No PHI anywhere: the mocks use the apps' own made-up demo practices and providers, never client names.
