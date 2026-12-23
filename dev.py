@@ -154,7 +154,7 @@ def _remote():
     cid = os.environ.get("VICI_FEEDBACK_CLIENT_ID") or _keychain("client-id")
     secret = os.environ.get("VICI_FEEDBACK_CLIENT_SECRET") or _keychain("client-secret")
     if not (site and cid and secret):
-        sys.exit("Live feedback isn't set up on this Mac yet: see docs/ADMIN_FEEDBACK_SETUP.md (step 6).")
+        sys.exit("Live feedback isn't set up on this Mac yet: see docs/ADMIN_FEEDBACK_SETUP.md (step 5).")
     site = site.rstrip("/")
     if not site.startswith("https://"):
         sys.exit("The site address must start with https://")
@@ -172,7 +172,7 @@ def _call(method, path, body=None):
         with urllib.request.urlopen(req, timeout=20) as r:
             raw = r.read()
     except urllib.error.HTTPError as e:
-        sys.exit(f"The live site said {e.code}. Check the service token and the Access policy (setup guide step 4).")
+        sys.exit(f"The live site said {e.code}. Check the service token and the Access policy (setup guide step 3).")
     except urllib.error.URLError as e:
         sys.exit(f"Couldn't reach the live site: {e.reason}")
     try:

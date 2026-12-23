@@ -3,7 +3,7 @@
   "private": true,
   "description": "vicipractice.com landing page. Edit demo.js and cr-markup.js, then run npm run build: the page loads the scrambled demo.min.js.",
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node build.mjs && node tools/dist.mjs",
     "test": "node --test tests/ && python3 -m unittest discover -s tests -p 'test_*.py'",
     "dist": "node tools/dist.mjs",
     "admin-preview": "node tools/admin_preview.mjs"

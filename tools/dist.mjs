@@ -1,4 +1,4 @@
-// Copies only the public files into dist/ for Cloudflare Pages (build command: node tools/dist.mjs, output: dist).
+// Copies only the public files into dist/, which Cloudflare serves (npm run build runs this; see wrangler.jsonc).
 // Anything not listed here (dev.py, feedback/, tools/, notes, READMEs) never ships.
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 

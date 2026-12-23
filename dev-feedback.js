@@ -1,5 +1,5 @@
 // Feedback tool. Added only by dev.py (local preview) and by the signed-in /admin/ view on the live site
-// (functions/admin/[[path]].js); the public pages never load it.
+// (lib/admin.js); the public pages never load it.
 // Click Feedback, click the part of the page to change, write what you want (or rewrite its text), Save.
 (() => {
   if (window.__viciFeedback) return;

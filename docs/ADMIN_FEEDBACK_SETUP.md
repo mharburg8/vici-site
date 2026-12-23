@@ -3,7 +3,7 @@
 About 20 minutes, once. When it's done you sign in at `https://<your-site>/admin/`, point at anything and leave a
 note, and Claude picks the notes up with `python3 dev.py pull`.
 
-How it's protected: Cloudflare Access sits in front of every `/admin` address and only lets in the emails you list
+How it's protected: Cloudflare Access sits in front of the preview (and later of `/admin` on vicipractice.com) and only lets in the emails you list
 (it emails a one-time code; there's no password to leak). The site's own code checks Access's signed pass again on
 every request and refuses everything if a setting is missing. The public pages never load the Feedback tool.
 
@@ -14,53 +14,43 @@ and tell Claude what you see.
 1. Sign up at **dash.cloudflare.com**.
 2. Profile (top right) > **Authentication** > turn on **Two-factor authentication**. Do this first.
 
-## 2. Connect the site
-1. **Workers & Pages** > **Create** > **Pages** tab > **Connect to Git** > allow GitHub > pick **mharburg8/vici-site**.
-2. Settings on the next screen:
-   - Production branch: `main`
-   - Framework preset: **None**
-   - Build command: `node tools/dist.mjs`
-   - Build output directory: `dist`
-3. **Save and Deploy**. When it finishes you get an address like `vici-site.pages.dev`. Write it down: it's
-   `<your-site>` below. Until launch every page tells search engines not to index it.
+## 2. Connect the site (done: it's a Worker)
+You already connected **mharburg8/vici-site** as a Worker. Its build settings are right as they are:
+build command `npm run build`, deploy command `npx wrangler deploy`. Everything else is in `wrangler.jsonc`.
+Open the Worker > **Deployments** and **Retry** the latest build (or wait: every push to `main` deploys). When it's
+green, the address is on the Worker's overview, like `vici-site.<you>.workers.dev`: that's `<your-site>` below.
+The notes storage (KV) is created automatically on that first deploy.
 
-## 3. Somewhere to keep the notes
-1. **Storage & Databases** > **KV** > **Create** > name it `vici-site-feedback`.
-2. Back in **Workers & Pages** > your project > **Settings** > **Bindings** > **Add** > **KV namespace**:
-   variable name `FEEDBACK`, namespace `vici-site-feedback`. Save.
-
-## 4. The sign-in (Cloudflare Access)
-1. In the left menu open **Zero Trust**. Pick a team name (for example `vici`): your team domain becomes
+## 3. Make the whole preview private (Cloudflare Access)
+Until launch, the entire preview sits behind the sign-in, not just `/admin/`: only you (and Victoria) can see it.
+1. In the left menu open **Zero Trust** once and pick a team name (for example `vici`), so your team domain is
    `vici.cloudflareaccess.com`. Choose the **Free** plan (it may ask for a card even though it's free).
-2. **Access** > **Applications** > **Add an application** > **Self-hosted**.
-   - Name: `Vici site admin`. Session duration: 24 hours.
-   - Public hostname: domain `<your-site>` (e.g. `vici-site.pages.dev`), path `admin`. Add a second hostname row
-     with path `admin/*`.
-   - Policy 1, name `Mark and Victoria`: Action **Allow**, Include **Emails**: your email (and Victoria's if she'll
-     leave notes too).
-   - Login method: **One-time PIN** is fine.
-   - Save. Then open the application again and copy its **Application Audience (AUD) Tag**.
-3. **Access** > **Service credentials** > **Service Tokens** > **Create**: name `vici-site-pull`, no expiry or a
-   year. Copy the **Client ID** and **Client Secret** now (the secret is shown only once).
-4. Back in the `Vici site admin` application > **Policies** > **Add a policy**: name `Pull from Mac`, Action
-   **Service Auth**, Include **Service Token** > `vici-site-pull`. Save.
+2. Back in the Worker > **Settings** > **Domains & Routes** > `workers.dev` > **Enable Cloudflare Access**
+   (do the same for **Preview URLs**, or turn preview URLs off). The dialog shows an **AUD** value: copy it.
+3. **Zero Trust** > **Access** > **Applications**: open the application that step 2 created.
+   - Edit its policy: Action **Allow**, Include **Emails**: your email (and Victoria's).
+   - Session duration 24 hours. Login method **One-time PIN** is fine.
+4. **Access** > **Service credentials** > **Service Tokens** > **Create**: name `vici-site-pull`. Copy the
+   **Client ID** and **Client Secret** now (the secret is shown only once).
+5. In the same application > **Policies** > **Add a policy**: name `Pull from Mac`, Action **Service Auth**,
+   Include **Service Token** > `vici-site-pull`. Save.
 
-## 5. Tell the site about the sign-in
-**Workers & Pages** > your project > **Settings** > **Variables and Secrets** > for **Production** add:
+## 4. Tell the site about the sign-in
+Worker > **Settings** > **Variables and Secrets** > **Add**:
 
 | Name | Value |
 |---|---|
 | `ACCESS_TEAM_DOMAIN` | your team domain, e.g. `vici.cloudflareaccess.com` |
-| `ACCESS_AUD` | the AUD tag from step 4.2 (mark it **Encrypt**) |
+| `ACCESS_AUD` | the AUD from step 3.2 (type **Secret**) |
 | `ADMIN_EMAILS` | the same email(s) as the Access policy, comma separated |
-| `PULL_TOKEN_ID` | the service token's **Client ID** from step 4.3 |
+| `PULL_TOKEN_ID` | the service token's **Client ID** from step 3.4 |
 
-Then **Deployments** > the latest one > **Retry deployment**, so the settings take effect.
+Deploy when it asks. (Later deploys from GitHub keep these: `keep_vars` is on.)
 
-Check: open `https://<your-site>/admin/` in a private window. You should get Cloudflare's sign-in, then the home
-page with a red **Feedback** button. `https://<your-site>/` (the public page) should have no button.
+Check: open `https://<your-site>/` in a private window: Cloudflare's sign-in first, then the site with no button.
+Then `https://<your-site>/admin/`: the same site with a red **Feedback** button.
 
-## 6. Let this Mac pull the notes
+## 5. Let this Mac pull the notes
 In Terminal, run each line. Each one asks for the value (paste it; nothing shows while you type):
 
 ```
@@ -81,5 +71,7 @@ Test: `cd ~/Claude\ Code/vici-site && python3 dev.py pull` should say how many n
   note done also clears its pin on the site.
 
 ## When vicipractice.com goes live
-Add `vicipractice.com` (paths `admin` and `admin/*`) to the same Access application, update the `site-url`
-Keychain entry, and remove the noindex block at the top of `tools/dist.mjs`.
+Add `vicipractice.com` to the Worker (Settings > Domains & Routes > Custom domain; needs the domain's DNS on
+Cloudflare). Create an Access self-hosted application for `vicipractice.com` paths `admin` and `admin/*` with the same
+two policies, and put its AUD in `ACCESS_AUD`. Update the `site-url` Keychain entry, turn off the `workers.dev`
+address, and remove the noindex line at the top of `tools/dist.mjs`.

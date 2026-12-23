@@ -1,0 +1,16 @@
+// Cloudflare Workers settings. Workers Builds runs `npm run build` (writes dist/) then `npx wrangler deploy`.
+{
+  "name": "vici-site",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/admin", "/admin/*"]
+  },
+  // Notes from the admin Feedback tool. No id: wrangler creates the namespace on the first deploy and reuses it.
+  "kv_namespaces": [{ "binding": "FEEDBACK" }],
+  // ACCESS_TEAM_DOMAIN, ACCESS_AUD, ADMIN_EMAILS, PULL_TOKEN_ID are set in the dashboard; keep them on deploy.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
