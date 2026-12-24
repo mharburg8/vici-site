@@ -573,6 +573,20 @@ const KB = [
   { kw: 'consulting call meeting talk time book', a: 'Book consulting time for a call or screen share with our team. It counts as 1 claim problem; longer calls count as 2.', src: 'New request' },
   { kw: 'baa business associate agreement hipaa sign signed privacy', a: "Your practice admin signs Vici's BAA in the portal before anyone sends client details.", src: 'Sign the BAA' },
   { kw: 'price cost plans basic standard plus group how much', a: 'Basic $89, Standard $149, Plus $349 and Group $749 a month. Each plan comes with benefit checks or as claim help only, at the same price.', src: 'Plans and packs' },
+  // Real-world scenarios (Mark, Dec 24), built from the app's Vici Library topics. The names are made up: the demo
+  // practice's providers and Sample- payers. Questions stay about the rule, never a client, as the app requires.
+  { q: "Riverbend has a new client with Sample-BCBS. What should the benefits check confirm before the first 90837?", kw: 'new client benefits check verify verification confirm first visit before intake eligibility coverage',
+    a: 'Confirm the plan is active and Dr. Rivera or Jordan Lee is in network for it, then the outpatient mental health copay, deductible left and coinsurance, any visit limit, whether 90837 needs prior authorization, and whether video visits are covered the same way.', src: 'Running an Effective Benefits Verification' },
+  { q: 'Jordan Lee, LCSW sees clients by video. What place of service and modifier does Sample-Cigna want?', kw: 'video telehealth virtual place service pos 02 10 modifier 95 home',
+    a: "Use POS 10 when the client is at home and POS 02 when they're somewhere else. Many commercial payers also want modifier 95 on video visits, and it varies by payer, so check Sample-Cigna's telehealth policy and note the rule on the payer's profile.", src: 'Place of Service: POS 02 vs. POS 10' },
+  { q: 'Sample-Aetna denied a 90837 with CO-197. What do we do?', kw: 'co-197 co197 197 prior authorization auth denied retro',
+    a: "CO-197 means the payer had no prior authorization on file. Check the payer portal for an authorization number. If you have one, send a reconsideration with it attached; if not, ask Sample-Aetna for a retro authorization.", src: 'CO-197: no prior authorization' },
+  { q: "A claim for one of Dr. Ana Rivera's visits came back CO-29. Can we still get paid?", kw: 'co-29 co29 29 timely filing late limit deadline',
+    a: "CO-29 means the claim reached the payer after its filing limit. Find the clearinghouse report showing when it was first accepted and send a reconsideration with it as proof. With no proof, the balance usually can't be billed to the client.", src: 'CO-29: timely filing limit passed' },
+  { q: "Jordan Lee's Sample-Cigna credentialing is still pending, and claims came back CO-109. Can we appeal?", kw: 'co-109 co109 109 out network credentialing pending effective date',
+    a: 'Yes. Appeal with proof the credentialing application was in before the dates of service, and ask Sample-Cigna for a retro effective date. Hold new claims for that payer until the effective date is confirmed.', src: 'Out-of-Network / Credentialing Pending Appeal (CO-109)' },
+  { q: 'Sample-BCBS paid $0 and the EOB says PR-1. Is that a denial?', kw: 'pr-1 pr1 deductible paid zero $0 eob patient responsibility',
+    a: "No. PR-1 means the allowed amount went to the client's deductible, so the client owes it. Bill the client that amount; the fee calculator shows how much of the next visit will go to the deductible too.", src: 'PR-1 Deductible Amount' },
 ];
 const STOP = new Set('a an the is are do does i my we our can you how what when to of for on in it and or with be will vici'.split(' '));
 function looksLikePatient(q) {
@@ -583,6 +597,8 @@ function looksLikePatient(q) {
 }
 function answer(q) {
   if (looksLikePatient(q)) return { a: "I can't look at client details here. Ask about the rule, never a patient, or send this to the Vici team as a claim issue.", src: null, send: 'claim_issue' };
+  const exact = KB.find(item => item.q === q);
+  if (exact) return exact;
   const words = q.toLowerCase().replace(/[^a-z0-9 -]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w));
   let best = null, score = 0;
   KB.forEach(item => {
@@ -1146,8 +1162,9 @@ $$('.price-switch a').forEach(a => a.addEventListener('click', () => {
 const SCENARIOS = [{ copay: 25, ded: 40, coins: 20 }, { copay: 25, ded: 0, coins: 20 }, { copay: 30, ded: 88, coins: 10 }];
 const lc = $('[data-live-calc]');
 const la = $('[data-live-ask]');
-const ASK_LOOP = [KB[1], KB[0], KB[3]];
-const ASK_Q = ['Do pack units expire?', 'How does a benefits check count?', 'Is there a setup fee?'];
+// the Ask Vici card on the page: real-world scenarios with made-up names (Mark, Dec 24)
+const ASK_LOOP = ['co-197', 'new client', 'pr-1'].map(w => KB.find(k => k.q && k.kw.includes(w)));
+const ASK_Q = ASK_LOOP.map(k => k.q);
 let step = 0;
 function tick() {
   if (pausedAll || document.hidden || reduced) return;

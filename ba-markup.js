@@ -152,9 +152,15 @@ export default `            <nav class="ba-side" aria-label="Billing Assistant m
                 <p class="ba-h1">Ask Vici <span class="ba-preview">Coming next</span></p>
                 <p class="ba-sub">Answers come only from Vici's approved library, with the source. Ask about the rule, never a patient.</p>
                 <div class="ba-sugg" data-sugg>
-                  <button data-ask="How does a benefits check count?">How does a benefits check count?</button>
-                  <button data-ask="Do pack units expire?">Do pack units expire?</button>
-                  <button data-ask="Can you check Jane D.'s claim?">Can you check Jane D.'s claim?</button>
+                  <p class="ba-sugg__h">Benefits checks</p>
+                  <button data-ask="Riverbend has a new client with Sample-BCBS. What should the benefits check confirm before the first 90837?">New Sample-BCBS client: what should the benefits check confirm?</button>
+                  <button data-ask="Jordan Lee, LCSW sees clients by video. What place of service and modifier does Sample-Cigna want?">Jordan Lee sees clients by video: which POS and modifier?</button>
+                  <p class="ba-sugg__h">Denied claims</p>
+                  <button data-ask="Sample-Aetna denied a 90837 with CO-197. What do we do?">Sample-Aetna denied a 90837 with CO-197</button>
+                  <button data-ask="A claim for one of Dr. Ana Rivera's visits came back CO-29. Can we still get paid?">Dr. Rivera's claim came back CO-29 (timely filing)</button>
+                  <button data-ask="Jordan Lee's Sample-Cigna credentialing is still pending, and claims came back CO-109. Can we appeal?">Credentialing pending, claims denied CO-109</button>
+                  <p class="ba-sugg__h">Privacy</p>
+                  <button data-ask="Client DOB: 03/14/1988. Is she covered for 90837?">Client DOB: 03/14/1988. Is she covered?</button>
                 </div>
                 <div class="ba-ask ba-chatlog" data-chat aria-live="polite"></div>
                 <form class="ba-chatbar" data-chatform data-guide="chat-bar">

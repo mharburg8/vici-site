@@ -880,3 +880,6 @@ main > section#fit { height: auto; min-height: 100svh; padding-bottom: calc(var(
 .pt tbody tr:has(> th a[href="credentialing.html"]) > th { background: #f7f4ee; box-shadow: inset 3px 0 0 #2f5d50; border-radius: 0 10px 10px 0; padding-left: 12px !important; }
 .pt tbody tr:has(> th a[href="credentialing.html"]) > th .link { color: #2f5d50; font-weight: 600; }
 .pt tbody tr:has(> th a[href="credentialing.html"]) .pt-y { color: #2f5d50; }
+/* Ask Vici suggestions grouped by kind of question (Mark, Dec 24) */
+.ba-sugg__h { flex-basis: 100%; margin: 6px 0 -2px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
+.ba-sugg__h:first-child { margin-top: 0; }
