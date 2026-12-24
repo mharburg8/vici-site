@@ -144,7 +144,7 @@ function startGuide(keys) {
   syncTourBtn();
   drawStep();
 }
-function endGuide() { tour = null; spot.hidden = true; bubble.hidden = true; syncTourBtn(); }
+function endGuide() { tour = null; spot.hidden = true; bubble.hidden = true; bubble.removeAttribute('role'); bubble.removeAttribute('aria-label'); syncTourBtn(); }
 function nextStep() {
   if (!tour) return;
   if (tour.i >= tour.steps.length - 1) endGuide(); else { tour.i += 1; drawStep(); }
@@ -182,6 +182,7 @@ demos.forEach(win => win.addEventListener('click', e => {
 }, true));
 function drawStep() {
   if (!tour) return;
+  tour.asking = false; bubble.removeAttribute('role'); bubble.removeAttribute('aria-label');
   const st = tour.steps[tour.i];
   const app = (st.s || st.g).startsWith('c-') || st.g.startsWith('nav-c-') || st.g === 'home-find' || st.g.startsWith('lookup-') || st.g === 'network-chips' || st.g === 'due-list' ? cr : ba;
   if (app !== curApp) activate(app);
@@ -269,11 +270,30 @@ function show(app, name) {
 document.addEventListener('click', e => {
   const b = e.target.closest('#app-ba [data-go], #app-cr [data-go]');
   if (!b) return;
-  // a click on the step's own target moves the tour on (above); any other screen change ends it
-  if (tour && !bubble.contains(e.target) && !(tour.el && tour.el.contains(b))) endGuide();
+  // a click on the step's own target moves the tour on (above); anything else that changes the screen first asks
+  // whether to keep the tour or explore on their own (Mark, Dec 24), and only then goes there
+  if (tour && !bubble.contains(e.target) && !(tour.el && tour.el.contains(b))) {
+    askLeave(() => { hidePrompt(); go(appOf(b), b.dataset.go); });
+    return;
+  }
   hidePrompt();
   go(appOf(b), b.dataset.go);
 });
+// The tour's bubble, in place, becomes the question. Nothing moves until they choose.
+function askLeave(then) {
+  if (!tour) { then(); return; }
+  tour.asking = true;
+  const app = current();
+  bubble.innerHTML = `<p class="rx-step">Leave the tour?</p><p class="rx-text">That's outside this step. Keep going with the tour, or close it and explore on your own.</p><div class="rx-do"><button type="button" class="rx-end" data-b="leave">Explore on my own</button><button type="button" class="rx-btn ${isBa(app) ? 'rx-btn--ba' : 'rx-btn--cr'}" data-b="stay">Continue the tour</button></div>`;
+  bubble.setAttribute('role', 'alertdialog');
+  bubble.setAttribute('aria-label', 'Leave the tour?');
+  $('[data-b="stay"]', bubble).onclick = keepTour;
+  $('[data-b="leave"]', bubble).onclick = () => { endGuide(); then(); };
+  bubble.hidden = false;
+  if (tour.el) place(tour.el);
+  $('[data-b="stay"]', bubble).focus({ preventScroll: true });
+}
+function keepTour() { if (!tour) return; tour.asking = false; bubble.removeAttribute('role'); bubble.removeAttribute('aria-label'); drawStep(); }
 // full screen: the browser's own when it has one, else the window fills the page; the same button or Esc exits
 const fullSyncs = [];
 demos.forEach(win => {
@@ -1014,7 +1034,7 @@ let pointerIn = false;
 demos.forEach(win => { win.addEventListener('pointerenter', () => { pointerIn = win; }); win.addEventListener('pointerleave', () => { if (pointerIn === win) pointerIn = false; }); });
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && (pointerIn || demos.some(d => d.contains(document.activeElement)))) { e.preventDefault(); activate(appIn(pointerIn || demos.find(d => d.contains(document.activeElement)))); openPalette(); }
-  else if (e.key === 'Escape') { if (!pal.hidden) closePalette(); else if (tour) endGuide(); }
+  else if (e.key === 'Escape') { if (!pal.hidden) closePalette(); else if (tour && tour.asking) keepTour(); else if (tour) endGuide(); }
 });
 
 /* ======================= the Credentialing demo agreement (client's call, Dec 16) ======================= */
