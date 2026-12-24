@@ -576,15 +576,23 @@ const KB = [
   // Real-world scenarios (Mark, Dec 24), built from the app's Vici Library topics. The names are made up: the demo
   // practice's providers and Sample- payers. Questions stay about the rule, never a client, as the app requires.
   { q: "Riverbend has a new client with Sample-BCBS. What should the benefits check confirm before the first 90837?", kw: 'new client benefits check verify verification confirm first visit before intake eligibility coverage',
-    a: 'Confirm the plan is active and Dr. Rivera or Jordan Lee is in network for it, then the outpatient mental health copay, deductible left and coinsurance, any visit limit, whether 90837 needs prior authorization, and whether video visits are covered the same way.', src: 'Running an Effective Benefits Verification' },
+    a: 'Check seven things before the first visit. The checklist below lists them, with space for each answer.', src: 'Running an Effective Benefits Verification',
+    steps: ['Download the checklist and open it.', 'Call Sample-BCBS or check its portal, and fill in each line: active plan, in network, copay, deductible, coinsurance, visit limit, prior authorization, video visits.', "Write down the call's reference number.", "Save it with the client's file in your EHR, not in email."],
+    template: { file: 'benefits-check-checklist.docx', label: 'benefits check checklist' } },
   { q: 'Jordan Lee, LCSW sees clients by video. What place of service and modifier does Sample-Cigna want?', kw: 'video telehealth virtual place service pos 02 10 modifier 95 home',
     a: "Use POS 10 when the client is at home and POS 02 when they're somewhere else. Many commercial payers also want modifier 95 on video visits, and it varies by payer, so check Sample-Cigna's telehealth policy and note the rule on the payer's profile.", src: 'Place of Service: POS 02 vs. POS 10' },
   { q: 'Sample-Aetna denied a 90837 with CO-197. What do we do?', kw: 'co-197 co197 197 prior authorization auth denied retro',
-    a: "CO-197 means the payer had no prior authorization on file. Check the payer portal for an authorization number. If you have one, send a reconsideration with it attached; if not, ask Sample-Aetna for a retro authorization.", src: 'CO-197: no prior authorization' },
+    a: 'CO-197 means Sample-Aetna had no prior authorization on file for this visit. A short letter usually fixes it.', src: 'CO-197: no prior authorization',
+    steps: ['Look in the Sample-Aetna portal for an authorization number for these dates.', 'Download the letter and fill in the [brackets] on your computer. Keep the line that fits: you have the number, or you need a retro authorization.', 'Attach the authorization (or the retro request) and the denial, then send it through the portal or to the fax on the EOB.', 'Put a reminder on your calendar to check on it in 30 days.'],
+    template: { file: 'appeal-co-197-prior-authorization.docx', label: 'CO-197 appeal letter' } },
   { q: "A claim for one of Dr. Ana Rivera's visits came back CO-29. Can we still get paid?", kw: 'co-29 co29 29 timely filing late limit deadline',
-    a: "CO-29 means the claim reached the payer after its filing limit. Find the clearinghouse report showing when it was first accepted and send a reconsideration with it as proof. With no proof, the balance usually can't be billed to the client.", src: 'CO-29: timely filing limit passed' },
+    a: "CO-29 means the payer says the claim came in after its filing limit. If you can show it was sent on time, it can usually still be paid.", src: 'CO-29: timely filing limit passed',
+    steps: ['Find the clearinghouse report that shows the date the claim was first accepted.', 'Download the letter and fill in the [brackets] on your computer, with that date.', 'Attach the report and the denial, then send it through the payer portal or to the fax on the EOB.', "No proof it went in on time? The balance usually can't be billed to the client, so it gets written off."],
+    template: { file: 'appeal-co-29-timely-filing.docx', label: 'CO-29 appeal letter' } },
   { q: "Jordan Lee's Sample-Cigna credentialing is still pending, and claims came back CO-109. Can we appeal?", kw: 'co-109 co109 109 out network credentialing pending effective date',
-    a: 'Yes. Appeal with proof the credentialing application was in before the dates of service, and ask Sample-Cigna for a retro effective date. Hold new claims for that payer until the effective date is confirmed.', src: 'Out-of-Network / Credentialing Pending Appeal (CO-109)' },
+    a: 'Yes. Show Sample-Cigna the application went in before these visits, and ask for a retro effective date.', src: 'Out-of-Network / Credentialing Pending Appeal (CO-109)',
+    steps: ['Find proof of the date the credentialing application went in (Vici Credentialing keeps it).', 'Download the letter and fill in the [brackets] on your computer.', 'Attach the proof and the denial, then send it through the portal or to the fax on the EOB.', 'Hold new Sample-Cigna claims for Jordan Lee until the effective date is confirmed.'],
+    template: { file: 'appeal-co-109-credentialing-pending.docx', label: 'CO-109 appeal letter' } },
   { q: 'Sample-BCBS paid $0 and the EOB says PR-1. Is that a denial?', kw: 'pr-1 pr1 deductible paid zero $0 eob patient responsibility',
     a: "No. PR-1 means the allowed amount went to the client's deductible, so the client owes it. Bill the client that amount; the fee calculator shows how much of the next visit will go to the deductible too.", src: 'PR-1 Deductible Amount' },
 ];
@@ -610,13 +618,26 @@ function answer(q) {
   return best;
 }
 let typing, finishPrev = null;
+// "What to do" steps, a blank template and an email copy to yourself (Mark, Dec 24). The template is blank: client
+// details go in on the practice's own computer. "Email me a copy" opens the visitor's own mail app with the steps and
+// the template link, so nothing goes through Vici and no client details are in it.
+function howTo(item) {
+  if (!item.steps) return '';
+  const url = item.template ? new URL('templates/' + item.template.file, location.href).href : '';
+  const body = `${item.a}\n\nWhat to do:\n${item.steps.map((x, i) => `${i + 1}. ${x}`).join('\n')}${url ? `\n\nBlank template: ${url}` : ''}\n\nNo client details in this email: fill those in on your own computer.`;
+  const mail = `mailto:?subject=${encodeURIComponent('Vici: ' + (item.template ? item.template.label : item.src))}&body=${encodeURIComponent(body)}`;
+  return `<div class="ba-howto" hidden><p class="ba-howto__h">What to do</p><ol>${item.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`
+    + `<div class="ba-howto__do">${item.template ? `<a class="rx-btn rx-btn--ba" href="templates/${esc(item.template.file)}" download>Download the ${esc(item.template.label)} (Word)</a>` : ''}`
+    + `<a class="ba-howto__mail" href="${esc(mail)}">Email me a copy</a></div>`
+    + `<p class="ba-howto__note">The template is blank. Fill in client details on your own computer, never in email.</p></div>`;
+}
 function ask(q) {
   q = q.trim(); if (!q) return;
   const chat = $('[data-chat]', ba), item = answer(q);
   clearInterval(typing);
   if (finishPrev) finishPrev();
-  chat.insertAdjacentHTML('beforeend', `<p class="ba-q">${esc(q)}</p><div class="ba-a"><span class="ba-type"></span>${item.src ? `<span class="ba-src" hidden>Source: ${esc(item.src)}</span>` : ''}${item.send ? `<button type="button" class="rx-btn rx-btn--ba" hidden data-sendteam="${esc(item.send)}">Send to the Vici team</button>` : ''}</div>`);
-  const box = chat.lastElementChild, t = $('.ba-type', box), extra = $$('.ba-src, [data-sendteam]', box);
+  chat.insertAdjacentHTML('beforeend', `<p class="ba-q">${esc(q)}</p><div class="ba-a"><span class="ba-type"></span>${howTo(item)}${item.src ? `<span class="ba-src" hidden>Source: ${esc(item.src)}</span>` : ''}${item.send ? `<button type="button" class="rx-btn rx-btn--ba" hidden data-sendteam="${esc(item.send)}">Send to the Vici team</button>` : ''}</div>`);
+  const box = chat.lastElementChild, t = $('.ba-type', box), extra = $$('.ba-src, [data-sendteam], .ba-howto', box);
   const main = $('.ba-main', ba);
   const finish = () => { t.textContent = item.a; t.classList.remove('ba-type'); extra.forEach(x => { x.hidden = false; }); main.scrollTop = main.scrollHeight; finishPrev = null; };
   finishPrev = finish;

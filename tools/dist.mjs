@@ -4,7 +4,7 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 
 const FILES = ['index.html', 'billing.html', 'credentialing.html', 'terms.html', 'site.css', 'home.js', 'plans.js',
   'demo.min.js', 'favicon.svg', 'robots.txt', 'share.jpg'];
-const DIRS = ['assets'];
+const DIRS = ['assets', 'templates'];
 
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/admin', { recursive: true });
