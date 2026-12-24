@@ -872,3 +872,11 @@ html[data-buttons] .btn.btn--cr:hover { background: #efe9df; border-color: #2f5d
 main > section#ehr { height: auto; min-height: 100svh; }
 /* the plan tables are taller than a screen: the pricing sections fit their content too */
 main > section#pricing { height: auto; min-height: 100svh; }
+/* "Which app fits" grows with its suggestion and leaves room before the next section (live feedback #18) */
+main > section#fit { height: auto; min-height: 100svh; padding-bottom: calc(var(--s-8, 64px) + 24px); }
+/* before any answer, the suggestion spot has no box of its own, just the hint on the section's colour (live #19) */
+.fit__result:not(:has(.fit__plans)) { background: transparent; padding-inline: 0; }   /* keeps its height: nothing jumps when the suggestion appears */
+/* Billing prices: the "Vici Credentialing at no extra cost" row in Credentialing's tan and green (live #20, local #17) */
+.pt tbody tr:has(> th a[href="credentialing.html"]) > th { background: #f7f4ee; box-shadow: inset 3px 0 0 #2f5d50; border-radius: 0 10px 10px 0; padding-left: 12px !important; }
+.pt tbody tr:has(> th a[href="credentialing.html"]) > th .link { color: #2f5d50; font-weight: 600; }
+.pt tbody tr:has(> th a[href="credentialing.html"]) .pt-y { color: #2f5d50; }
